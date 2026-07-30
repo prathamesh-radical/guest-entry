@@ -4,7 +4,7 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import { MyContext } from '../../context/ContextProvider';
 
 export default function FlatSortMenu({ toggleSort }) {
-    const { orientation } = useContext(MyContext);
+    const { orientation, appTheme } = useContext(MyContext);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
     const [items, setItems] = useState([
@@ -17,12 +17,11 @@ export default function FlatSortMenu({ toggleSort }) {
     ]);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     const handleValueChange = (selectedValue) => {
         if (selectedValue) {
             toggleSort(selectedValue);
-            setValue(null);
         }
     };
 
@@ -44,7 +43,7 @@ export default function FlatSortMenu({ toggleSort }) {
                 arrowIconStyle={styles.arrowIcon}
                 tickIconStyle={styles.tickIcon}
                 iconContainerStyle={styles.iconContainer}
-                listItemLabelStyle={{ color: '#fff' }}
+                listItemLabelStyle={{ color: styles.listItemColor }}
                 listMode="SCROLLVIEW"
                 scrollViewProps={{
                     nestedScrollEnabled: true,
@@ -58,41 +57,60 @@ export default function FlatSortMenu({ toggleSort }) {
     );
 }
 
-const Styles = ({ width, height, isPortrait }) => StyleSheet.create({
-    container: {
-        width: isPortrait ? "37%" : "30%",
-        zIndex: 3000,
+const themeColors = {
+    Dark: {
+        background: '#1A1A1A',
+        text: '#ffffff',
+        border: '#2A2A2A',
+        placeholderText: '#888',
     },
-    dropdown: {
-        borderRadius: 12,
-        backgroundColor: "#1A1A1A",
-        borderWidth: 1,
-        borderColor: '#2A2A2A',
-        borderRadius: 8,
-        minHeight: 47,
-        paddingHorizontal: 10,
+    Light: {
+        background: '#f9f9f9',
+        text: '#1a1f26',
+        border: '#e0e0e0',
+        placeholderText: '#999',
     },
-    dropdownContainer: {
-        backgroundColor: '#1A1A1A',
-        borderColor: "#2A2A2A",
-        borderRadius: 8,
-        maxHeight: 500,
-    },
-    placeholder: {
-        color: '#888',
-        fontSize: 14,
-    },
-    text: {
-        color: '#fff',
-        fontSize: 14,
-    },
-    arrowIcon: {
-        tintColor: '#888',
-    },
-    tickIcon: {
-        tintColor: '#fff',
-    },
-    iconContainer: {
-        right: 10,
-    },
-});
+};
+
+const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
+    const colors = themeColors[theme] || themeColors.Dark;
+
+    return StyleSheet.create({
+        container: {
+            width: isPortrait ? "27%" : "30%",
+            zIndex: 3000,
+        },
+        dropdown: {
+            borderRadius: 12,
+            backgroundColor: colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+            minHeight: 40,
+            paddingHorizontal: 10,
+        },
+        dropdownContainer: {
+            backgroundColor: colors.background,
+            borderColor: colors.border,
+            borderRadius: 8,
+            maxHeight: 500,
+        },
+        placeholder: {
+            color: colors.placeholderText,
+            fontSize: 14,
+        },
+        text: {
+            color: colors.text,
+            fontSize: 14,
+        },
+        listItemColor: colors.text,
+        arrowIcon: {
+            tintColor: colors.placeholderText,
+        },
+        tickIcon: {
+            tintColor: colors.text,
+        },
+        iconContainer: {
+            right: 10,
+        },
+    });
+};

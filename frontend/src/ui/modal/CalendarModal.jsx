@@ -6,11 +6,11 @@ import DateTimePicker, { useDefaultStyles } from 'react-native-ui-datepicker';
 import { dateTimePickerStyles, Styles } from '../../styles/CalendarModal';
 
 export default function CalendarModal({ modalKey = 'calendar' }) {
-    const { selected, setSelected, modalsVisible, toggleModal, orientation } = useContext(MyContext);
+    const { selected, setSelected, modalsVisible, toggleModal, orientation, appTheme } = useContext(MyContext);
     const defaultStyles = useDefaultStyles();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, appTheme });
 
     return (
         <View style={styles.container}>
@@ -18,11 +18,18 @@ export default function CalendarModal({ modalKey = 'calendar' }) {
                 visible={modalsVisible[modalKey]}
                 onDismiss={() => toggleModal(modalKey, false)}
                 anchor={
-                    <IconButton icon="calendar" mode='outlined' iconColor='#fff' size={20} style={styles.sortButton} onPress={() => toggleModal(modalKey, true)} />
+                    <IconButton
+                        icon="calendar"
+                        mode='outlined'
+                        iconColor={appTheme === "Dark" ? "#fff" : "#000"}
+                        size={18}
+                        style={styles.sortButton}
+                        onPress={() => toggleModal(modalKey, true)}
+                    />
                 }
                 style={styles.menu}
                 contentStyle={styles.contentStyle}
-                elevation={0}
+                elevation={10}
             >
                 <DateTimePicker
                     mode="single"

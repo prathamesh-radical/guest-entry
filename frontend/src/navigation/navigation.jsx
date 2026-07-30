@@ -5,7 +5,6 @@ import { MyContext } from "../context/ContextProvider";
 import { navigationRef } from "./NavigationService";
 import { screenAnimationOptions } from './screenAnimations';
 import Dashboard from "../screens/Dashboard";
-import Settings from "../screens/Settings";
 import Registration from "../screens/Registration";
 import Login from "../screens/Login";
 import { ProtectedRoute } from "./ProtectedRoutes";
@@ -18,6 +17,9 @@ import Apartment from "../screens/Apartment";
 import Flats from "../screens/Flats";
 import Reports from "../screens/Reports";
 import UpdateVisitor from "../screens/UpdateVisitor";
+import ProfileScreen from "../screens/Profile";
+import Settings from "../screens/Settings";
+import TrashPage from "../screens/TrashPage";
 
 export default function Navigation() {
     const { isTokenChecked, handleLogout } = useContext(MyContext);
@@ -75,6 +77,8 @@ export default function Navigation() {
             <Stack.Screen name="Visitor Log">{() => <ProtectedRoute><Visitors /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="Visitor Details">{() => <ProtectedRoute><VisitorsDetails /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="CustomVisitors">{() => <ProtectedRoute><CustomVisitors /></ProtectedRoute>}</Stack.Screen>
+            <Stack.Screen name="Profile">{() => <ProtectedRoute><ProfileScreen /></ProtectedRoute>}</Stack.Screen>
+            <Stack.Screen name="Trash">{() => <ProtectedRoute><TrashPage /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="Settings">{() => <ProtectedRoute><Settings /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="Analytics">{() => <ProtectedRoute><Reports /></ProtectedRoute>}</Stack.Screen>
         </Stack.Navigator>

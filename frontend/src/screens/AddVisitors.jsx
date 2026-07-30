@@ -13,6 +13,7 @@ import {
   Dimensions,
   Text,
   TouchableOpacity,
+  Switch,
 } from 'react-native';
 import {
   useFocusEffect,
@@ -28,49 +29,49 @@ import LinearGradient from 'react-native-linear-gradient';
 import LoadingScreen from './LoadingScreen';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 
-const PURPOSE_OPTIONS = [
+const PURPOSE_OPTIONS = (appTheme) => [
   {
     label: 'Meet',
     value: 'Meet',
-    icon: () => <Icon source="account-group" size={20} color="#fff" />,
+    icon: () => <Icon source="account-group" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Delivery',
     value: 'Delivery',
-    icon: () => <Icon source="package-variant" size={20} color="#fff" />,
+    icon: () => <Icon source="package-variant" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Servant',
     value: 'Servant',
-    icon: () => <Icon source="account-wrench" size={20} color="#fff" />,
+    icon: () => <Icon source="account-wrench" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Other',
     value: 'Other',
-    icon: () => <Icon source="dots-horizontal" size={20} color="#fff" />,
+    icon: () => <Icon source="dots-horizontal" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
 ];
 
-const VEHICLE_OPTIONS = [
+const VEHICLE_OPTIONS = (appTheme) =>  [
   {
     label: 'Walking',
     value: 'Walking',
-    icon: () => <Icon source="walk" size={20} color="#fff" />,
+    icon: () => <Icon source="walk" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Cycle',
     value: 'Cycle',
-    icon: () => <Icon source="bike" size={20} color="#fff" />,
+    icon: () => <Icon source="bike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Bike',
     value: 'Bike',
-    icon: () => <Icon source="motorbike" size={20} color="#fff" />,
+    icon: () => <Icon source="motorbike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
     label: 'Car',
     value: 'Car',
-    icon: () => <Icon source="car" size={20} color="#fff" />,
+    icon: () => <Icon source="car" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
 ];
 
@@ -117,6 +118,7 @@ export default function AddVisitors() {
     setVisitorFormData,
     orientation,
     setGradientColor,
+    appTheme,
   } = useContext(MyContext);
 
   const { Wrapper, handleAddVisitor } = useFunctions();
@@ -125,9 +127,12 @@ export default function AddVisitors() {
 
   const { height, width } = Dimensions.get('window');
   const isPortrait = orientation === 'portrait';
-  const styles = Styles({ width, height, isPortrait });
+  const styles = Styles({ width, height, isPortrait, theme: appTheme });
+  const purposeOptions = PURPOSE_OPTIONS(appTheme);
+  const vehicleOptions = VEHICLE_OPTIONS(appTheme);
 
   const isMounted = useRef(true);
+  
   useEffect(() => {
     isMounted.current = true;
     return () => {
@@ -144,14 +149,14 @@ export default function AddVisitors() {
   });
 
   const [items, setItems] = useState({
-    vehicle_type: VEHICLE_OPTIONS,
-    purpose: PURPOSE_OPTIONS,
+    vehicle_type: vehicleOptions,
+    purpose: purposeOptions,
     apartment: apartmentData.map(item => ({
       label: item.apartment_name,
       value: item.apartment_name,
       key: item.id.toString(),
       icon: () => (
-        <Icon source="office-building-outline" size={20} color="#fff" />
+        <Icon source="office-building-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />
       ),
     })),
     floor: [],
@@ -162,7 +167,7 @@ export default function AddVisitors() {
   const [visitTime, setVisitTime] = useState(getFormattedTime());
   const timeInterval = useRef(null);
 
-  // ── Validation errors state ──
+  // Validation errors state
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -204,7 +209,7 @@ export default function AddVisitors() {
           label: (i + 1).toString(),
           value: i + 1,
           key: `${dropdownValues.apartment}-${i + 1}`,
-          icon: () => <Icon source="floor-plan" size={20} color="#fff" />,
+          icon: () => <Icon source="floor-plan" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
         }))
         : [];
 
@@ -218,7 +223,7 @@ export default function AddVisitors() {
         label: item.flat_no,
         value: item.flat_no,
         key: `${item.apartment_name}-${item.floor_no}-${item.flat_no}`,
-        icon: () => <Icon source="home-outline" size={20} color="#fff" />,
+        icon: () => <Icon source="home-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
       }));
 
     setItems(prev => ({ ...prev, floor: floorList, flat: flatList }));
@@ -237,7 +242,6 @@ export default function AddVisitors() {
     apartmentData,
   ]);
 
-  // ── Frontend validation ──
   const validate = () => {
     const newErrors = {};
 
@@ -247,8 +251,6 @@ export default function AddVisitors() {
       newErrors.last_name = 'Last name is required';
     if (!formData.phone_no?.trim())
       newErrors.phone_no = 'Mobile number is required';
-    else if (!/^\d{10}$/.test(formData.phone_no.trim()))
-      newErrors.phone_no = 'Enter a valid 10-digit mobile number';
     if (!formData.address?.trim())
       newErrors.address = 'Place / address is required';
     if (!formData.purpose) newErrors.purpose = 'Purpose of visit is required';
@@ -292,12 +294,12 @@ export default function AddVisitors() {
     scrollViewProps: { nestedScrollEnabled: true },
     style: styles.dropdownStyle,
     dropDownContainerStyle: styles.dropDownContainerStyle,
-    placeholderStyle: { color: '#666' },
-    arrowIconStyle: { tintColor: '#888' },
-    listItemLabelStyle: { fontSize: 15, color: '#fff' },
+    placeholderStyle: styles.dropdownPlaceholderStyle,
+    arrowIconStyle: styles.dropdownArrowIconStyle,
+    listItemLabelStyle: styles.dropdownListItemLabelStyle,
     listItemContainerStyle: { height: 40 },
-    textStyle: { fontSize: 15, color: '#fff' },
-    tickIconStyle: { tintColor: '#fff' },
+    textStyle: styles.dropdownTextStyle,
+    tickIconStyle: styles.dropdownTickIconStyle,
   });
 
   const handleBackAction = () => {
@@ -310,13 +312,13 @@ export default function AddVisitors() {
 
   return (
     <View style={styles.container}>
-      {/* ── Header ── */}
+      {/* Header */}
       <View style={styles.headerContainer}>
         <IconButton
           icon="arrow-left"
-          size={24}
+          size={20}
           onPress={handleBackAction}
-          iconColor="#fff"
+          iconColor={appTheme === "Dark" ? "#fff" : "#000"}
         />
         <View style={styles.headerContent}>
           <Text style={styles.headerTitle}>New Visitor Entry</Text>
@@ -337,7 +339,7 @@ export default function AddVisitors() {
         }>
         <AnimatedScreen>
           <View style={styles.sectionContainer}>
-            {/* ══ SECTION 1 — Visitor Information ══ */}
+            {/* SECTION 1 — Visitor Information */}
             <SectionHeader
               styles={styles}
               color="#4A90E2"
@@ -350,7 +352,7 @@ export default function AddVisitors() {
                 <TextInput
                   style={styles.inputField}
                   placeholder="First name"
-                  placeholderTextColor="#666"
+                  placeholderTextColor="#aaa"
                   value={formData.first_name}
                   onChangeText={text => {
                     handleChange('first_name')(text);
@@ -367,7 +369,7 @@ export default function AddVisitors() {
                 <TextInput
                   style={styles.inputField}
                   placeholder="Last name"
-                  placeholderTextColor="#666"
+                  placeholderTextColor="#aaa"
                   value={formData.last_name}
                   onChangeText={text => {
                     handleChange('last_name')(text);
@@ -385,7 +387,7 @@ export default function AddVisitors() {
             <TextInput
               style={styles.inputField}
               placeholder="Enter mobile number"
-              placeholderTextColor="#666"
+              placeholderTextColor="#aaa"
               value={formData.phone_no}
               keyboardType="number-pad"
               maxLength={10}
@@ -398,11 +400,11 @@ export default function AddVisitors() {
               <Text style={styles.errorText}>{errors.phone_no}</Text>
             ) : null}
 
-            <Text style={styles.fieldLabel}>Place *</Text>
+            <Text style={styles.fieldLabel}>Address *</Text>
             <TextInput
               style={[styles.inputField, styles.textArea]}
               placeholder="Visitor's place / address"
-              placeholderTextColor="#666"
+              placeholderTextColor="#aaa"
               value={formData.address}
               onChangeText={text => {
                 handleChange('address')(text);
@@ -416,34 +418,53 @@ export default function AddVisitors() {
               <Text style={styles.errorText}>{errors.address}</Text>
             ) : null}
 
-            <Text style={styles.fieldLabel}>Number of Visitors *</Text>
-            <View style={styles.counterRow}>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.counterBtn}
-                onPress={() => {
-                  const curr = Number(formData.visitor_count) || 1;
-                  if (curr > 1) handleChange('visitor_count')(String(curr - 1));
-                }}>
-                <Icon source="minus" size={22} color="#fff" />
-              </TouchableOpacity>
+            <View style={styles.visitorCountRow}>
+              <View style={styles.counterContainer}>
+                <Text style={styles.fieldLabel}>Number of Visitors *</Text>
+                <View style={styles.counterRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={styles.counterBtn}
+                    onPress={() => {
+                      const curr = Number(formData.visitor_count) || 1;
+                      if (curr > 1) handleChange('visitor_count')(String(curr - 1));
+                    }}>
+                    <Icon source="minus" size={22} color={appTheme === "Dark" ? "#fff" : "#000"} />
+                  </TouchableOpacity>
 
-              <Text style={styles.counterValue}>
-                {formData.visitor_count || '1'}
-              </Text>
+                  <Text style={styles.counterValue}>
+                    {formData.visitor_count || '1'}
+                  </Text>
 
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.counterBtn}
-                onPress={() => {
-                  const curr = Number(formData.visitor_count) || 1;
-                  handleChange('visitor_count')(String(curr + 1));
-                }}>
-                <Icon source="plus" size={22} color="#fff" />
-              </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={styles.counterBtn}
+                    onPress={() => {
+                      const curr = Number(formData.visitor_count) || 1;
+                      handleChange('visitor_count')(String(curr + 1));
+                    }}>
+                    <Icon source="plus" size={22} color={appTheme === "Dark" ? "#fff" : "#000"} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={styles.isActiveContainer}>
+                <Text style={styles.fieldLabel}>Is Active ?</Text>
+                <View style={styles.switchWrapper}>
+                  <Switch
+                    value={formData.isActive || false}
+                    onValueChange={(value) => handleChange('isActive')(value)}
+                    trackColor={{ false: '#767577', true: '#43A047' }}
+                    thumbColor={formData.isActive ? '#2E7D32' : '#f4f3f4'}
+                  />
+                  <Text style={styles.switchStatus}>
+                    {formData.isActive ? 'Active' : 'Inactive'}
+                  </Text>
+                </View>
+              </View>
             </View>
 
-            {/* ══ SECTION 2 — Visit Details ══ */}
+            {/* SECTION 2 — Visit Details */}
             <SectionHeader
               styles={styles}
               color="#D133AB"
@@ -457,7 +478,6 @@ export default function AddVisitors() {
               placeholder="Select purpose"
               onChangeValue={value => {
                 handleChange('purpose')(value);
-                // Clear other_purpose when switching away from Other
                 if (value !== 'Other') {
                   handleChange('other_purpose')('');
                 }
@@ -470,14 +490,13 @@ export default function AddVisitors() {
               <Text style={styles.errorText}>{errors.purpose}</Text>
             ) : null}
 
-            {/* ── "Other" purpose text input ── */}
             {formData.purpose === 'Other' && (
               <View style={{ marginTop: 10 }}>
                 <Text style={styles.fieldLabel}>Specify Purpose *</Text>
                 <TextInput
                   style={styles.inputField}
                   placeholder="Please describe the purpose"
-                  placeholderTextColor="#666"
+                  placeholderTextColor="#aaa"
                   value={formData.other_purpose}
                   onChangeText={text => {
                     handleChange('other_purpose')(text);
@@ -508,7 +527,7 @@ export default function AddVisitors() {
               </View>
             </View>
 
-            {/* ══ SECTION 3 — Vehicle Details ══ */}
+            {/* SECTION 3 — Vehicle Details */}
             <SectionHeader
               styles={styles}
               color="#F5A623"
@@ -539,7 +558,7 @@ export default function AddVisitors() {
                     <TextInput
                       style={styles.inputField}
                       placeholder="e.g. MH12AB1234"
-                      placeholderTextColor="#666"
+                      placeholderTextColor="#aaa"
                       value={formData.vehicle_no}
                       onChangeText={text => {
                         handleChange('vehicle_no')(text);
@@ -555,7 +574,7 @@ export default function AddVisitors() {
                 )}
             </View>
 
-            {/* ══ SECTION 4 — Visit Location ══ */}
+            {/* SECTION 4 — Visit Location */}
             <SectionHeader
               styles={styles}
               color="#9715FA"
@@ -619,7 +638,7 @@ export default function AddVisitors() {
               <Text style={styles.errorText}>{errors.person_to_meet}</Text>
             ) : null}
 
-            {/* ── Submit Button ── */}
+            {/* Submit Button */}
             <LinearGradient
               colors={['#43A049', '#27A697']}
               start={{ x: 0, y: 0 }}

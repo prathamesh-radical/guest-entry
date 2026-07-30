@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useContext, useState } from 'react';
-import { View, ScrollView, RefreshControl, Dimensions } from 'react-native';
+import { View, ScrollView, RefreshControl, Dimensions, TouchableOpacity } from 'react-native';
 import useFunctions from '../hooks/useFunctions';
 import { IconButton, Searchbar, Text } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
@@ -12,7 +12,7 @@ import { AnimatedScreen } from '../components/AnimatedScreen';
 import LinearGradient from 'react-native-linear-gradient';
 
 export default function VisitorsDetails() {
-    const { visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor } = useContext(MyContext);
+    const { visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
@@ -37,7 +37,7 @@ export default function VisitorsDetails() {
     ));
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
@@ -159,7 +159,12 @@ export default function VisitorsDetails() {
         <View style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
+                <IconButton
+                    icon="arrow-left"
+                    size={20}
+                    onPress={() => navigation.goBack()}
+                    iconColor={styles.headerTitle.color}
+                />
                 <View>
                     <Text style={styles.headerTitle}>{username}</Text>
                     <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
@@ -192,8 +197,8 @@ export default function VisitorsDetails() {
                                     <View style={styles.searchContainer}>
                                         <Searchbar
                                             placeholder="Search visitors..."
-                                            placeholderTextColor="#888"
-                                            iconColor="#888"
+                                            placeholderTextColor={styles.filterPlaceholder.color}
+                                            iconColor={styles.filterPlaceholder.color}
                                             clearIcon="close"
                                             elevation={0}
                                             inputStyle={styles.searchInput}
@@ -205,7 +210,7 @@ export default function VisitorsDetails() {
                                     <VisitorSortMenu toggleSort={toggleSort} />
                                 </View>
 
-                                <View style={styles.filterByDateButton}>
+                                <TouchableOpacity style={styles.filterByDateButton}>
                                     <View style={styles.filterDateContainer}>
                                         <CalendarModal modalKey="vesitorDetails" />
                                         {selected ? (
@@ -215,7 +220,7 @@ export default function VisitorsDetails() {
                                         )}
                                     </View>
                                     {selected && <IconButton icon="close" size={10} iconColor='red' mode='outlined' style={styles.closeBtn} onPress={() => setSelected(null)} />}
-                                </View>
+                                </TouchableOpacity>
                             </View>
                         </View>
                         <View style={styles.statsRow}>
@@ -260,43 +265,49 @@ export default function VisitorsDetails() {
 
                     {/* Visitors List */}
                     <View style={styles.listSection}>
-                        {filteredData.map((visitor, index) => (
-                            <View key={visitor.id} style={styles.visitorCard}>
-                                <View style={styles.cardHeader}>
-                                    <View style={styles.cardHeaderLeft}>
-                                        <Text style={styles.visitorNumber}>
-                                            #{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
-                                        </Text>
-                                        <Text style={styles.visitorName}>
-                                            {visitor.person_to_meet}
-                                        </Text>
-                                    </View>
-                                    <Text style={styles.dateTime}>{formatDateTime(visitor.datetime)}</Text>
-                                </View>
-                                <View style={styles.cardBody}>
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="bell" size={16} iconColor={visitor?.is_active ? '#318235' : '#26A69A'} style={styles.infoIcon} />
-                                        <Text style={[
-                                            styles.visitorNumber,
-                                            {
-                                                backgroundColor: visitor?.is_active ? '#318235' : 'transparent',
-                                                color: visitor?.is_active ? '#fff' : '#26A69A',
-                                                borderWidth: visitor?.is_active ? 0 : 1,
-                                                borderColor: visitor?.is_active ? 'transparent' : '#26A69A',
-                                            }
-                                        ]}>
-                                            {visitor?.is_active ? 'active' : 'departed'}
-                                        </Text>
-                                    </View>
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>
-                                            {visitor.apartment_name} - Flat {visitor.flat_no}, Floor {visitor.floor_no}
-                                        </Text>
-                                    </View>
-                                </View>
+                        {filteredData.length === 0 ? (
+                            <View style={styles.noDataContainer}>
+                                <Text style={styles.noDataText}>No visitor records found.</Text>
                             </View>
-                        ))}
+                        ) : (
+                            filteredData.map((visitor, index) => (
+                                <View key={visitor.id} style={styles.visitorCard}>
+                                    <View style={styles.cardHeader}>
+                                        <View style={styles.cardHeaderLeft}>
+                                            <Text style={styles.visitorNumber}>
+                                                #{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
+                                            </Text>
+                                            <Text style={styles.visitorName}>
+                                                {visitor.person_to_meet}
+                                            </Text>
+                                        </View>
+                                        <Text style={styles.dateTime}>{formatDateTime(visitor.datetime)}</Text>
+                                    </View>
+                                    <View style={styles.cardBody}>
+                                        <View style={styles.infoRow}>
+                                            <IconButton icon="bell" size={16} iconColor={visitor?.is_active ? '#318235' : '#26A69A'} style={styles.infoIcon} />
+                                            <Text style={[
+                                                styles.visitorNumber,
+                                                {
+                                                    backgroundColor: visitor?.is_active ? '#318235' : 'transparent',
+                                                    color: visitor?.is_active ? '#fff' : '#26A69A',
+                                                    borderWidth: visitor?.is_active ? 0 : 1,
+                                                    borderColor: visitor?.is_active ? 'transparent' : '#26A69A',
+                                                }
+                                            ]}>
+                                                {visitor?.is_active ? 'Active' : 'Departed'}
+                                            </Text>
+                                        </View>
+                                        <View style={styles.infoRow}>
+                                            <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
+                                            <Text style={styles.infoText}>
+                                                {visitor.apartment_name} - Flat {visitor.flat_no}, Floor {visitor.floor_no}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </View>
+                            ))
+                        )}
                     </View>
                 </AnimatedScreen>
             </ScrollView>

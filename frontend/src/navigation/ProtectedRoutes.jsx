@@ -21,7 +21,6 @@ export const ProtectedRoute = ({ children }) => {
                     });
                 }
             } catch (error) {
-                console.error("Error checking auth token:", error);
                 setIsLogged(false);
             }
         };

@@ -11,13 +11,16 @@ import { analyticsData } from '../utils/constants';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 
 export default function Dashboard() {
-    const { apartmentData, flatData, visitorData, refreshing, onRefresh, orientation, setSection, setGradientColor } = useContext(MyContext);
+    const {
+        apartmentData, flatData, visitorData, refreshing, onRefresh, orientation, setSection, setGradientColor, appTheme,
+        trashData, flatTrashData, visitorTrashData
+    } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
@@ -26,12 +29,27 @@ export default function Dashboard() {
         }, [])
     );
 
-    const floorData = flatData?.map((flat) => flat.floor_no);
+    // Filter out soft-deleted apartments
+    const activeApartmentData = apartmentData?.filter(apt => 
+        !trashData?.some(trash => trash.originalId === apt.id)
+    ) || [];
+
+    // Filter out soft-deleted flats
+    const activeFlatData = flatData?.filter(flat => 
+        !flatTrashData?.some(trash => trash.originalId === flat.id)
+    ) || [];
+
+    // Filter out soft-deleted visitors
+    const activeVisitorData = visitorData?.filter(visitor => 
+        !visitorTrashData?.some(trash => trash.originalId === visitor.id)
+    ) || [];
+
+    const floorData = activeFlatData?.map((flat) => flat.floor_no);
     const uniqueFloorData = [...new Set(floorData)];
 
-    const flats = flatData?.map((flat) => flat.flat_no);
+    const flats = activeFlatData?.map((flat) => flat.flat_no);
     const uniqueFlatData = [...new Set(flats)];
-    const TotalActive = visitorData?.map(item => item.is_active).filter(Boolean).length;
+    const TotalActive = activeVisitorData?.map(item => item.is_active).filter(Boolean).length;
 
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -56,8 +74,8 @@ export default function Dashboard() {
         thisYear: [],
     };
 
-    if (visitorData && Array.isArray(visitorData)) {
-        visitorData.forEach((visitor) => {
+    if (activeVisitorData && Array.isArray(activeVisitorData)) {
+        activeVisitorData.forEach((visitor) => {
             if (!visitor.datetime) return;
             const visitDate = new Date(visitor.datetime);
             if (isNaN(visitDate)) return;
@@ -129,13 +147,14 @@ export default function Dashboard() {
                             styles={styles}
                             iconBgColor="#578BC5"
                             iconName="office-building-outline"
-                            value={apartmentData?.length || 0}
+                            value={activeApartmentData?.length || 0}
                             route="Buildings"
                             display="yes"
                             mainStyle={{ width: isPortrait ? "47.9%" : "46%" }}
                             customStyle={[styles.iconMainContainer, {
                                 backgroundColor: '#2E6EB8', top: "-50%", right: isPortrait ? "-8%" : "-4%", borderTopRightRadius: 10, borderBottomLeftRadius: 50
                             }]}
+                            appTheme={appTheme}
                         />
                         <CustomCard
                             cardTitle="Active Visitors"
@@ -149,6 +168,7 @@ export default function Dashboard() {
                             display="no"
                             mainStyle={{ width: isPortrait ? "47.9%" : "46%" }}
                             customStyle={[styles.iconMainContainer, { backgroundColor: '#407E42', top: "-45%", right: isPortrait ? "-8%" : "-4%" }]}
+                            appTheme={appTheme}
                         />
                     </View>
                     <View style={[styles.cardContainer, {gap: isPortrait ? "4%" : "2%"}]}>
@@ -166,6 +186,7 @@ export default function Dashboard() {
                             customStyle={[styles.iconMainContainer, {
                                 backgroundColor: '#1D887D', top: "-50%", right: isPortrait ? "-8%" : "-4%", borderTopRightRadius: 10, borderBottomLeftRadius: 50
                             }]}
+                            appTheme={appTheme}
                         />
                         <CustomCard
                             cardTitle="Registered Flats"
@@ -179,6 +200,7 @@ export default function Dashboard() {
                             display="yes"
                             mainStyle={{ width: isPortrait ? "47.9%" : "46%" }}
                             customStyle={[styles.iconMainContainer, { backgroundColor: '#1E88C3', top: "-50%", right: isPortrait ? "-8%" : "-4%", }]}
+                            appTheme={appTheme}
                         />
                     </View>
                     <View style={styles.headingTwoContainer}>

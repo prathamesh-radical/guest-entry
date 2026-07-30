@@ -4,8 +4,9 @@ import { Modal, Portal, Button, IconButton, Icon } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
 
 const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
-    const { verifyPassword, handleChange } = useContext(MyContext);
+    const { verifyPassword, handleChange, appTheme } = useContext(MyContext);
     const [secureText, setSecureText] = useState({ pass: true, confirm: true });
+    const modalStyles = getStyles(appTheme);
 
     const handleClose = () => {
         onDismiss();
@@ -51,9 +52,9 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                                     value={verifyPassword?.password || ''}
                                     onChangeText={(val) => handleChange('password')(val)}
                                     placeholder="Enter password"
-                                    placeholderTextColor="#666"
+                                    placeholderTextColor={modalStyles.input.placeholderTextColor}
                                     secureTextEntry={secureText.pass}
-                                    cursorColor="#fff"
+                                    cursorColor={modalStyles.input.color}
                                 />
                                 <IconButton
                                     icon={secureText.pass ? "eye-off" : "eye"}
@@ -71,9 +72,9 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                                     value={verifyPassword?.confirmPassword || ''}
                                     onChangeText={(val) => handleChange('confirmPassword')(val)}
                                     placeholder="Confirm password"
-                                    placeholderTextColor="#666"
+                                    placeholderTextColor={modalStyles.input.placeholderTextColor}
                                     secureTextEntry={secureText.confirm}
-                                    cursorColor="#fff"
+                                    cursorColor={modalStyles.input.color}
                                 />
                                 <IconButton
                                     icon={secureText.confirm ? "eye-off" : "eye"}
@@ -88,7 +89,7 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                             <Button
                                 mode="text"
                                 onPress={handleClose}
-                                textColor="#888"
+                                textColor={modalStyles.cancelBtnText.color}
                                 style={modalStyles.btn}
                             >
                                 Cancel
@@ -111,95 +112,132 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
     );
 };
 
-const modalStyles = StyleSheet.create({
-    modalCard: {
-        backgroundColor: '#1c222a',
-        margin: 20,
-        borderRadius: 24,
-        borderWidth: 1,
-        borderColor: '#303841',
-        elevation: 24,
-        maxHeight: '90%', // Modal ko screen se bada hone se rokta hai
-        overflow: 'hidden'
-    },
-    scrollContent: {
-        padding: 25, // Padding scrollview ke andar move kar di
-    },
-    iconCircle: {
-        width: 70,
-        height: 70,
-        backgroundColor: 'rgba(30, 136, 229, 0.1)',
-        borderRadius: 35,
-        justifyContent: 'center',
-        alignItems: 'center',
-        alignSelf: 'center',
-        marginBottom: 15,
-    },
-    title: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        color: '#fff',
-        textAlign: 'center',
-    },
-    subtitle: {
-        fontSize: 14,
-        color: '#aaa',
-        textAlign: 'center',
-        marginTop: 8,
-        lineHeight: 20,
-    },
-    form: {
-        marginTop: 25,
-    },
-    label: {
-        color: '#888',
-        fontSize: 12,
-        marginBottom: 8,
-        marginLeft: 4,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    inputWrapper: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#0f1419',
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: '#303841',
-        paddingHorizontal: 12,
-        height: 55,
-    },
-    input: {
-        flex: 1,
-        color: '#fff',
-        fontSize: 16,
-        marginLeft: 10,
-    },
-    errorText: {
-        color: '#FF5252',
-        fontSize: 12,
-        marginTop: 8,
-        textAlign: 'center',
-    },
-    actions: {
-        flexDirection: 'row',
-        marginTop: 30,
-        gap: 10,
-    },
-    btn: {
-        flex: 1,
-        height: 48,
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#444',
-        borderRadius: 12,
-    },
-    verifyBtn: {
-        flex: 1.5,
-        backgroundColor: '#1E88E5',
-        borderRadius: 12,
-        justifyContent: 'center',
-    }
-});
+const getStyles = (theme = 'Dark') => {
+    const themeColors = {
+        Dark: {
+            background: '#1c222a',
+            border: '#303841',
+            text: '#fff',
+            subtitle: '#aaa',
+            label: '#888',
+            inputBg: '#0f1419',
+            inputBorder: '#303841',
+            inputText: '#fff',
+            placeholder: '#666',
+            cancelBtnBorder: '#444',
+            cancelBtnText: '#888',
+        },
+        Light: {
+            background: '#f5f5f5',
+            border: '#e0e0e0',
+            text: '#1a1f26',
+            subtitle: '#666',
+            label: '#999',
+            inputBg: '#ffffff',
+            inputBorder: '#ddd',
+            inputText: '#1a1f26',
+            placeholder: '#999',
+            cancelBtnBorder: '#ccc',
+            cancelBtnText: '#666',
+        },
+    };
+
+    const colors = themeColors[theme] || themeColors.Dark;
+
+    return StyleSheet.create({
+        modalCard: {
+            backgroundColor: colors.background,
+            margin: 20,
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: colors.border,
+            elevation: 24,
+            maxHeight: '90%',
+            overflow: 'hidden'
+        },
+        scrollContent: {
+            padding: 25,
+        },
+        iconCircle: {
+            width: 70,
+            height: 70,
+            backgroundColor: 'rgba(30, 136, 229, 0.1)',
+            borderRadius: 35,
+            justifyContent: 'center',
+            alignItems: 'center',
+            alignSelf: 'center',
+            marginBottom: 15,
+        },
+        title: {
+            fontSize: 22,
+            fontWeight: 'bold',
+            color: colors.text,
+            textAlign: 'center',
+        },
+        subtitle: {
+            fontSize: 14,
+            color: colors.subtitle,
+            textAlign: 'center',
+            marginTop: 8,
+            lineHeight: 20,
+        },
+        form: {
+            marginTop: 25,
+        },
+        label: {
+            color: colors.label,
+            fontSize: 12,
+            marginBottom: 8,
+            marginLeft: 4,
+            textTransform: 'uppercase',
+            letterSpacing: 1,
+        },
+        inputWrapper: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: colors.inputBg,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.inputBorder,
+            paddingHorizontal: 12,
+            height: 55,
+        },
+        input: {
+            flex: 1,
+            color: colors.inputText,
+            fontSize: 16,
+            marginLeft: 10,
+            placeholderTextColor: colors.placeholder,
+        },
+        errorText: {
+            color: '#FF5252',
+            fontSize: 12,
+            marginTop: 8,
+            textAlign: 'center',
+        },
+        actions: {
+            flexDirection: 'row',
+            marginTop: 30,
+            gap: 10,
+        },
+        btn: {
+            flex: 1,
+            height: 48,
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: colors.cancelBtnBorder,
+            borderRadius: 12,
+        },
+        cancelBtnText: {
+            color: colors.cancelBtnText,
+        },
+        verifyBtn: {
+            flex: 1.5,
+            backgroundColor: '#1E88E5',
+            borderRadius: 12,
+            justifyContent: 'center',
+        }
+    });
+};
 
 export default DeleteAccountModal;

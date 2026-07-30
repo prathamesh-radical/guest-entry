@@ -7,7 +7,7 @@ import { Styles } from '../../styles/AddFlatModal';
 import DropDownPicker from 'react-native-dropdown-picker';
 
 export default function AddFlatModal({ setShowForm }) {
-    const { flatFormData: formData, apartmentData: data, loading, handleChange, orientation, setFlatFormData } = useContext(MyContext);
+    const { flatFormData: formData, apartmentData: data, loading, handleChange, orientation, setFlatFormData, appTheme } = useContext(MyContext);
     const { handleAddFlat } = useFunctions();
     const [open, setOpen] = useState(false);
     const [items, setItems] = useState(
@@ -17,7 +17,7 @@ export default function AddFlatModal({ setShowForm }) {
     const [floorItems, setFloorItems] = useState([]);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     const handleApartmentChange = (apartValue) => {
         if (apartValue) {
@@ -53,9 +53,9 @@ export default function AddFlatModal({ setShowForm }) {
                 <View style={styles.nameFieldContainer}>
                     <Text style={styles.label}>First Name *</Text>
                     <TextInput
-                        style={styles.inputField}
+                        style={[styles.inputField, { color: styles.inputTextColor }]}
                         placeholder="Enter first name"
-                        placeholderTextColor="#aaa"
+                        placeholderTextColor={styles.placeholderColor}
                         value={formData.first_name || ''}
                         keyboardType="default"
                         onChangeText={(text) => handleChange("first_name")(text)}
@@ -64,9 +64,9 @@ export default function AddFlatModal({ setShowForm }) {
                 <View style={styles.nameFieldContainer}>
                     <Text style={styles.label}>Last Name *</Text>
                     <TextInput
-                        style={styles.inputField}
+                        style={[styles.inputField, { color: styles.inputTextColor }]}
                         placeholder="Enter last name"
-                        placeholderTextColor="#aaa"
+                        placeholderTextColor={styles.placeholderColor}
                         value={formData.last_name || ''}
                         keyboardType="default"
                         onChangeText={(text) => handleChange("last_name")(text)}
@@ -76,9 +76,9 @@ export default function AddFlatModal({ setShowForm }) {
             <View style={styles.nameFieldContainer}>
                 <Text style={styles.label}>Phone Number *</Text>
                 <TextInput
-                    style={styles.inputField}
+                    style={[styles.inputField, { color: styles.inputTextColor }]}
                     placeholder="Enter phone number"
-                    placeholderTextColor="#aaa"
+                    placeholderTextColor={styles.placeholderColor}
                     value={formData.phone_no || ''}
                     keyboardType="number-pad"
                     onChangeText={(text) => handleChange("phone_no")(text)}
@@ -97,16 +97,16 @@ export default function AddFlatModal({ setShowForm }) {
                     }}
                     setItems={setItems}
                     placeholder="Select Apartment"
-                    placeholderStyle={{ color: "#aaa" }}
+                    placeholderStyle={{ color: styles.placeholderColor }}
                     listMode="SCROLLVIEW"
                     scrollViewProps={{ nestedScrollEnabled: true }}
                     style={styles.dropdownStyle}
                     dropDownContainerStyle={styles.dropDownContainerStyle}
-                    arrowIconStyle={{ tintColor: '#aaa' }}
-                    listItemLabelStyle={{ fontSize: 15, color: "#fff" }}
+                    arrowIconStyle={{ tintColor: styles.placeholderColor }}
+                    listItemLabelStyle={{ fontSize: 15, color: styles.dropdownTextColor }}
                     listItemContainerStyle={{ height: 40 }}
-                    textStyle={{ fontSize: 15, color: '#fff' }}
-                    tickIconStyle={{ tintColor: '#fff' }}
+                    textStyle={{ fontSize: 15, color: styles.inputTextColor }}
+                    tickIconStyle={{ tintColor: styles.inputTextColor }}
                 />
             </View>
             <View style={styles.nameContainer}>
@@ -123,26 +123,26 @@ export default function AddFlatModal({ setShowForm }) {
                         }}
                         setItems={setFloorItems}
                         placeholder="Select Floor"
-                        placeholderStyle={{ color: "#aaa" }}
+                        placeholderStyle={{ color: styles.placeholderColor }}
                         zIndex={3000}
                         zIndexInverse={1000}
                         listMode="SCROLLVIEW"
                         scrollViewProps={{ nestedScrollEnabled: true }}
                         style={styles.dropdownStyle}
                         dropDownContainerStyle={styles.dropDownContainerStyle}
-                        arrowIconStyle={{ tintColor: '#aaa' }}
-                        listItemLabelStyle={{ fontSize: 15, color: "#fff" }}
+                        arrowIconStyle={{ tintColor: styles.placeholderColor }}
+                        listItemLabelStyle={{ fontSize: 15, color: styles.dropdownTextColor }}
                         listItemContainerStyle={{ height: 40 }}
-                        textStyle={{ fontSize: 15, color: '#fff' }}
-                        tickIconStyle={{ tintColor: '#fff' }}
+                        textStyle={{ fontSize: 15, color: styles.inputTextColor }}
+                        tickIconStyle={{ tintColor: styles.inputTextColor }}
                     />
                 </View>
                 <View style={styles.nameFieldContainer}>
                     <Text style={styles.label}>Flat No *</Text>
                     <TextInput
-                        style={styles.inputField}
+                        style={[styles.inputField, { color: styles.inputTextColor }]}
                         placeholder="101"
-                        placeholderTextColor="#aaa"
+                        placeholderTextColor={styles.placeholderColor}
                         value={formData.flat_no || ''}
                         keyboardType="number-pad"
                         onChangeText={(text) => handleChange("flat_no")(text)}
@@ -160,8 +160,8 @@ export default function AddFlatModal({ setShowForm }) {
                 <Button
                     children="Cancel"
                     mode="contained-tonal"
-                    style={[styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#333' }]}
-                    labelStyle={styles.buttonLabelStyle}
+                    style={[styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: styles.cancelButtonBorder }]}
+                    labelStyle={[styles.buttonLabelStyle, styles.cancelBtn]}
                     onPress={() => setShowForm(false)}
                 />
             </View>

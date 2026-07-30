@@ -6,29 +6,29 @@ import useFunctions from '../../hooks/useFunctions';
 import { Styles } from '../../styles/AddApartmentModal';
 
 export default function AddApartmentModal({ setShowForm }) {
-    const { addApartment: formData, loading, handleChange, orientation } = useContext(MyContext);
+    const { addApartment: formData, loading, handleChange, orientation, appTheme } = useContext(MyContext);
     const { handleAddApartment } = useFunctions();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     return (
         <View style={styles.container}>
             <Text style={styles.modalTitle}>Add New Apartment</Text>
             <Text style={styles.label}>Apartment Name *</Text>
             <TextInput
-                style={styles.inputField}
+                style={[styles.inputField, { color: styles.inputTextColor }]}
                 placeholder="Enter apartment name"
-                placeholderTextColor="#aaa"
+                placeholderTextColor={styles.placeholderColor}
                 value={formData?.apartment_name}
                 keyboardType="default"
                 onChangeText={(text) => handleChange("apartment_name")(text)}
             />
             <Text style={[styles.label, {marginTop: 15}]}>No. of Floors *</Text>
             <TextInput
-                style={styles.inputField}
+                style={[styles.inputField, { color: styles.inputTextColor }]}
                 placeholder="Enter number of floors"
-                placeholderTextColor="#aaa"
+                placeholderTextColor={styles.placeholderColor}
                 value={formData?.total_floors}
                 keyboardType="numeric"
                 onChangeText={(text) => handleChange("total_floors")(text)}
@@ -44,8 +44,8 @@ export default function AddApartmentModal({ setShowForm }) {
                 <Button
                     children="Cancel"
                     mode="contained-tonal"
-                    style={[styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#333' }]}
-                    labelStyle={styles.buttonLabelStyle}
+                    style={[styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: styles.cancelButtonBorder }]}
+                    labelStyle={[styles.buttonLabelStyle, styles.cancelBtn]}
                     onPress={() => setShowForm(false)}
                 />
             </View>

@@ -5,11 +5,11 @@ import { ActivityIndicator, Button } from 'react-native-paper';
 import { Styles } from '../../styles/AlertModal';
 import { MyContext } from '../../context/ContextProvider';
 
-const AlertModal = ({ visible, onConfirm, onCancel }) => {
-    const { orientation, loading } = useContext(MyContext);
+const AlertModal = ({ visible, onConfirm, onCancel, title, message }) => {
+    const { orientation, loading, appTheme } = useContext(MyContext);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     if (!visible) return null;
 
@@ -25,8 +25,8 @@ const AlertModal = ({ visible, onConfirm, onCancel }) => {
                 <View style={styles.modalContainer}>
                     <View style={styles.modal}>
                         <Icon name="alert-outline" size={50} color="#FF0000" />
-                        <Text style={styles.modalTitle}>Are you sure, you want to delete?</Text>
-                        <Text style={styles.modalText}>This action cannot be undone.</Text>
+                        <Text style={styles.modalTitle}>{title || "Are you sure, you want to delete?"}</Text>
+                        <Text style={styles.modalText}>{message || "This action cannot be undone."}</Text>
                         <View style={styles.modalButtonContainer}>
                             <Button
                                 mode="contained"

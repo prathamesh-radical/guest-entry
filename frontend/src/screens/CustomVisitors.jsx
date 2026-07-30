@@ -12,7 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 
 export default function CustomVisitors() {
-    const { refreshing, onRefresh, selected, orientation, setSelected, setGradientColor } = useContext(MyContext);
+    const { refreshing, onRefresh, selected, orientation, setSelected, setGradientColor, appTheme } = useContext(MyContext);
     const [sortColumn, setSortColumn] = useState('sno');
     const [sortDirection, setSortDirection] = useState({
         sno: 'descending',
@@ -33,7 +33,7 @@ export default function CustomVisitors() {
     const navigation = useNavigation();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
     const { visitorData, period } = route?.params || {};
 
     useFocusEffect(
@@ -170,7 +170,7 @@ export default function CustomVisitors() {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
+                <IconButton icon="arrow-left" size={20} onPress={() => navigation.goBack()} iconColor={styles.headerTitle.color} />
                 <View>
                     <Text style={styles.headerTitle}>{text}</Text>
                     <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
@@ -196,8 +196,8 @@ export default function CustomVisitors() {
                                 <View style={styles.searchRow}>
                                     <Searchbar
                                         placeholder="Search visitors..."
-                                        placeholderTextColor="#888"
-                                        iconColor="#888"
+                                        placeholderTextColor={styles.filterPlaceholder.color}
+                                        iconColor={styles.filterPlaceholder.color}
                                         clearIcon="close-circle-outline"
                                         clearButtonMode="while-editing"
                                         elevation={0}
@@ -298,7 +298,7 @@ export default function CustomVisitors() {
                                                     borderColor: item?.is_active ? 'transparent' : '#26A69A',
                                                 }
                                             ]}>
-                                                {item?.is_active ? 'active' : 'departed'}
+                                                {item?.is_active ? 'Active' : 'Departed'}
                                             </Text>
                                         </View>
 

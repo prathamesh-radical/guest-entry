@@ -1,29 +1,30 @@
-import {useNavigation, useNavigationState} from '@react-navigation/native';
-import React from 'react';
-import {Pressable, Text, View} from 'react-native';
-import {Appbar, Icon, useTheme} from 'react-native-paper';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Styles} from '../styles/BottomBar';
+import { useNavigation, useNavigationState } from '@react-navigation/native';
+import React, { useContext } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Appbar, Icon, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Styles } from '../styles/BottomBar';
 import LinearGradient from 'react-native-linear-gradient';
-import {BottomTabs} from '../utils/constants';
+import { BottomTabs } from '../utils/constants';
+import { MyContext } from '../context/ContextProvider';
 
-export default function BottomBar({title}) {
+export default function BottomBar({ title }) {
+  const { appTheme } = useContext(MyContext);
   const navigation = useNavigation();
-  const {bottom} = useSafeAreaInsets();
- const state = navigation.getState();
-const activeRoute = state?.routes?.[state.index]?.name || '';
-  
-  const theme = useTheme();
-  const styles = Styles(theme);
+  const { bottom } = useSafeAreaInsets();
+  const state = navigation.getState();
+  const activeRoute = state?.routes?.[state.index]?.name || '';
+
+  const styles = Styles(appTheme);
   const displayStyle =
-    title === 'Signup' || title === 'Login' ? 'none' : 'block';
+    title === 'Signup' || title === 'Login' ? 'none' : 'flex';
   const BOTTOM_APPBAR_HEIGHT = 70;
 
   return (
     <Appbar
       style={[
         styles.b_bottom,
-        {height: BOTTOM_APPBAR_HEIGHT + bottom, display: displayStyle},
+        { height: BOTTOM_APPBAR_HEIGHT + bottom, display: displayStyle },
       ]}
       elevated={10}>
       <View style={styles.bottom_container}>
@@ -36,15 +37,15 @@ const activeRoute = state?.routes?.[state.index]?.name || '';
               <>
                 <LinearGradient
                   colors={item?.colors}
-                  start={{x: 0, y: 0}}
-                  end={{x: 1, y: 1}}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
                   style={styles.bottom_activetab}>
                   <View
                     style={[
                       styles.iconContainer,
-                      {backgroundColor: item?.iconBgColor},
+                      { backgroundColor: item?.iconBgColor },
                     ]}>
-                    <Icon source={item?.icon} size={20} color="#fff" />
+                    <Icon source={item?.icon} size={22} color="#fff" />
                   </View>
                   <Text style={styles.active_text}>{item?.label}</Text>
                 </LinearGradient>
@@ -52,7 +53,7 @@ const activeRoute = state?.routes?.[state.index]?.name || '';
               </>
             ) : (
               <>
-                <Icon source={item?.icon} size={20} color="#4a6682" />
+                <Icon source={item?.icon} size={22} color={styles.inactiveText.color} />
                 <Text style={styles.inactiveText}>{item?.label}</Text>
               </>
             )}

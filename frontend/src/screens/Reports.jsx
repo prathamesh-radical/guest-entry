@@ -14,7 +14,7 @@ import { AnimatedScreen } from '../components/AnimatedScreen';
 import CustomCard from '../components/Card';
 
 export default function Reports() {
-    const { visitorData, refreshing, onRefresh, orientation, showToast, setGradientColor } = useContext(MyContext);
+    const { visitorData, refreshing, onRefresh, orientation, showToast, setGradientColor, appTheme, visitorTrashData } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
@@ -23,7 +23,7 @@ export default function Reports() {
     const [loading, setLoading] = useState(false);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
@@ -35,8 +35,19 @@ export default function Reports() {
 
     const periods = ['Today', 'This Week', 'This Month', 'This Year'];
 
+    // Filter deleted visitors
+    const getDeletedVisitorIds = () => {
+        return visitorTrashData.map(item => item.originalId);
+    };
+
+    const displayVisitorData = useMemo(() => {
+        if (!visitorData) return [];
+        const deletedIds = getDeletedVisitorIds();
+        return visitorData.filter(visitor => !deletedIds.includes(visitor.id));
+    }, [visitorData, visitorTrashData]);
+
     const getFilteredData = useMemo(() => {
-        if (!visitorData || visitorData.length === 0) return [];
+        if (!displayVisitorData || displayVisitorData.length === 0) return [];
 
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -50,7 +61,7 @@ export default function Reports() {
 
         const yearStart = new Date(now.getFullYear(), 0, 1);
 
-        return visitorData.filter(visitor => {
+        return displayVisitorData.filter(visitor => {
             const visitorDate = new Date(visitor.datetime);
 
             switch (selectedPeriod) {
@@ -66,7 +77,7 @@ export default function Reports() {
                     return true;
             }
         });
-    }, [visitorData, selectedPeriod]);
+    }, [displayVisitorData, selectedPeriod]);
 
     const metrics = useMemo(() => {
         const filtered = getFilteredData;
@@ -78,7 +89,7 @@ export default function Reports() {
         const departed = filtered.map(v => !v.is_active).filter(Boolean).length;
 
         const calculatePreviousPeriod = () => {
-            if (!visitorData || visitorData.length === 0) return 0;
+            if (!displayVisitorData || displayVisitorData.length === 0) return 0;
 
             const now = new Date();
             let previousStart, previousEnd;
@@ -106,7 +117,7 @@ export default function Reports() {
                     return 0;
             }
 
-            return visitorData.filter(v => {
+            return displayVisitorData.filter(v => {
                 const vDate = new Date(v.datetime);
                 return vDate >= previousStart && vDate < previousEnd;
             }).length;
@@ -123,7 +134,7 @@ export default function Reports() {
             departed,
             changePercent
         };
-    }, [getFilteredData, visitorData, selectedPeriod]);
+    }, [getFilteredData, displayVisitorData, selectedPeriod]);
 
     const peakHour = useMemo(() => {
         if (getFilteredData.length === 0) return { hour: 0, count: 0 };
@@ -295,11 +306,11 @@ export default function Reports() {
             const ws = XLSX.utils.aoa_to_sheet(wsData);
 
             ws['!cols'] = [
-                { wch: 20 }, // Date & Time
-                { wch: 20 }, // Name
-                { wch: 15 }, // Phone
-                { wch: 15 }, // Vehicle Type
-                { wch: 15 }, // Vehicle Number
+                { wch: 20 },
+                { wch: 20 },
+                { wch: 15 },
+                { wch: 15 },
+                { wch: 15 },
             ];
 
             XLSX.utils.book_append_sheet(wb, ws, selectedPeriod.replace(/\s+/g, '_'));
@@ -394,8 +405,8 @@ export default function Reports() {
                 <View style={styles.headerRow}>
                     <IconButton
                         icon="arrow-left"
-                        size={24}
-                        iconColor="#fff"
+                        size={20}
+                        iconColor={appTheme === "Dark" ? "#fff" : "#000"}
                         onPress={() => navigation.goBack()}
                     />
                     <View>
@@ -403,41 +414,6 @@ export default function Reports() {
                         <Text style={styles.subtitle}>Comprehensive visitor insights</Text>
                     </View>
                 </View>
-                {!isPortrait && (
-                    <View style={styles.buttonContainer}>
-                        <TouchableOpacity
-                            style={styles.exportButton}
-                            onPress={downloadExcel}
-                            disabled={loading}
-                        >
-                            <Icon
-                                name="download"
-                                size={16}
-                                color={loading ? "#9ca3af" : "#23A0DB"}
-                            />
-                            <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#23A0DB" }]}>
-                                {loading ? "Processing..." : "Download"}
-                            </Text>
-                        </TouchableOpacity>
-                        <Icon name="repeat" size={16} color="#8b92a7" />
-                        <TouchableOpacity
-                            style={styles.exportButton}
-                            onPress={shareExcel}
-                            disabled={loading}
-                        >
-                            <Icon
-                                name="share-2"
-                                size={16}
-                                color={loading ? "#9ca3af" : "#4ade80"}
-                            />
-                            <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#4ade80" }]}>
-                                {loading ? "Processing..." : "Share"}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                )}
-            </View>
-            {isPortrait && (
                 <View style={styles.buttonContainer}>
                     <TouchableOpacity
                         style={styles.exportButton}
@@ -449,9 +425,11 @@ export default function Reports() {
                             size={16}
                             color={loading ? "#9ca3af" : "#23A0DB"}
                         />
-                        <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#23A0DB" }]}>
-                            {loading ? "Processing..." : "Download"}
-                        </Text>
+                        {!isPortrait && (
+                            <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#23A0DB" }]}>
+                                {loading ? "Processing..." : "Download"}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                     <Icon name="repeat" size={16} color="#8b92a7" />
                     <TouchableOpacity
@@ -464,12 +442,14 @@ export default function Reports() {
                             size={16}
                             color={loading ? "#9ca3af" : "#4ade80"}
                         />
-                        <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#4ade80" }]}>
-                            {loading ? "Processing..." : "Share"}
-                        </Text>
+                        {!isPortrait && (
+                            <Text style={[styles.exportText, { color: loading ? "#9ca3af" : "#4ade80" }]}>
+                                {loading ? "Processing..." : "Share"}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 </View>
-            )}
+            </View>
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false}
@@ -506,7 +486,6 @@ export default function Reports() {
                         ))}
                     </View>
 
-                    {/* Metrics Grid */}
                     <View style={styles.metricsGrid}>
                         <CustomCard
                             cardTitle="Total Visitors"
@@ -546,7 +525,7 @@ export default function Reports() {
                     <View style={styles.metricsGrid}>
                         <CustomCard
                             cardTitle="Departed"
-                            cardText="Completedi visits"
+                            cardText="Completed visits"
                             colors={['#23968B', '#034D41']}
                             styles={styles}
                             iconBgColor="#4A9F95"
@@ -574,7 +553,6 @@ export default function Reports() {
                         />
                     </View>
 
-                    {/* Vehicle Analysis */}
                     <View style={styles.sectionCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#ef4444' }]} />
@@ -602,7 +580,6 @@ export default function Reports() {
                         </View>
                     </View>
 
-                    {/* Time Insights */}
                     <View style={styles.sectionCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#3b82f6' }]} />
@@ -641,7 +618,6 @@ export default function Reports() {
                         </View>
                     </View>
 
-                    {/* Performance Metrics */}
                     <View style={styles.performanceCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#10b981' }]} />

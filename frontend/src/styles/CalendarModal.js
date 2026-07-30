@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-export const Styles = ({ width, height, isPortrait }) => StyleSheet.create({
+export const Styles = ({ width, height, isPortrait, appTheme }) => StyleSheet.create({
     container: {
         flexDirection: 'row',
     },
@@ -22,7 +22,7 @@ export const Styles = ({ width, height, isPortrait }) => StyleSheet.create({
     sortButton: {
         borderRadius: 10,
         borderWidth: 0,
-        backgroundColor: "#0f1419",
+        backgroundColor: appTheme === "Dark" ? "#0f1419" : "#fff",
     },
     modalContent: {
         flex: 1,

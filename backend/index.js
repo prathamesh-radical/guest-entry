@@ -6,6 +6,8 @@ import db from "./db/db.js";
 import AuthAdminRoute from "./routes/AdminAuth.js";
 import GetRoutes from "./routes/GetRoute.js";
 import VisitorsRoute from "./routes/VisitorsRoute.js";
+import ApartmentRoute from "./routes/ApartmentRoute.js";
+import FlatRoute from "./routes/FlatRoute.js";
 
 const STATIC_PATH =
     process.env.NODE_ENV === "production"
@@ -35,6 +37,8 @@ app.get("/", (req, res) => {
 app.use("/api/auth", AuthAdminRoute);
 app.use("/api", VisitorsRoute);
 app.use("/api", GetRoutes);
+app.use("/api", ApartmentRoute);
+app.use("/api", FlatRoute);
 
 app.use(serveStatic(STATIC_PATH, { index: false }));
 

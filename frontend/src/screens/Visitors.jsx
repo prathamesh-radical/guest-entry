@@ -2,7 +2,8 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import React, { useCallback, useContext, useState } from 'react';
 import { RefreshControl, ScrollView, View, TouchableOpacity, Dimensions } from 'react-native';
 import useFunctions from '../hooks/useFunctions';
-import { IconButton, Searchbar, Text, Icon } from 'react-native-paper';
+import { IconButton, Searchbar, Text, Icon, Checkbox } from 'react-native-paper';
+import MaterialIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { MyContext } from '../context/ContextProvider';
 import CalendarModal from '../ui/modal/CalendarModal';
 import VisitorSortMenu from '../ui/menu/VisitorSortMenu';
@@ -12,7 +13,19 @@ import LinearGradient from 'react-native-linear-gradient';
 import AlertModal from '../ui/modal/AlertModal';
 
 export default function Visitors() {
-    const { visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor } = useContext(MyContext);
+    const {
+        visitorData: data,
+        refreshing,
+        onRefresh,
+        orientation,
+        selected,
+        setSelected,
+        setGradientColor,
+        appTheme,
+        moveVisitorToTrash,
+        showToast,
+        visitorTrashData,
+    } = useContext(MyContext);
     const [sortColumn, setSortColumn] = useState('sno');
     const [sortDirection, setSortDirection] = useState({
         sno: 'descending',
@@ -30,17 +43,22 @@ export default function Visitors() {
     const [searchQuery, setSearchQuery] = useState('');
     const [showAlert, setShowAlert] = useState(false);
     const [selectedVisitor, setSelectedVisitor] = useState(null);
-    const { Wrapper, handleDeleteVisitor } = useFunctions();
+    const [isBulkMode, setIsBulkMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState(new Set());
+    const [showBulkDeleteAlert, setShowBulkDeleteAlert] = useState(false);
+    const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
             Wrapper(route);
             setGradientColor(['#42BFF4', '#28AEC9', '#35ADA6']);
+            setIsBulkMode(false);
+            setSelectedIds(new Set());
             return;
         }, [])
     );
@@ -53,9 +71,19 @@ export default function Visitors() {
         }));
     };
 
-    const sortedData = [...data].sort((a, b) => {
+    // Filter deleted visitors directly from visitorTrashData
+    const getDeletedVisitorIds = () => {
+        return visitorTrashData.map(item => item.originalId);
+    };
+
+    const displayVisitorData = data.filter((visitor) => {
+        const isDeleted = getDeletedVisitorIds().includes(visitor.id);
+        return !isDeleted;
+    });
+
+    const sortedData = [...displayVisitorData].sort((a, b) => {
         if (sortColumn === 'sno') {
-            return sortDirection.sno === 'ascending' ? -1 : 1;
+            return sortDirection.sno === 'descending' ? 1 : -1;
         } else if (sortColumn === 'vname') {
             const nameA = `${a.first_name || ''} ${a.last_name || ''}`.trim().toLowerCase();
             const nameB = `${b.first_name || ''} ${b.last_name || ''}`.trim().toLowerCase();
@@ -115,7 +143,6 @@ export default function Visitors() {
     });
 
     const filteredData = sortedData.filter((item, index) => {
-        const sno = sortDirection.sno === 'ascending' ? (index + 1).toString() : (sortedData.length - index).toString();
         const fullName = `${item.first_name || ''} ${item.last_name || ''}`.trim().toLowerCase();
         const phoneNo = item.phone_no?.toString().toLowerCase() || '';
         const floorNo = item.floor_no?.toString().toLowerCase() || '';
@@ -134,7 +161,6 @@ export default function Visitors() {
         return (
             matchesDate &&
             (
-                sno.includes(query) ||
                 fullName.includes(query) ||
                 phoneNo.includes(query) ||
                 floorNo.includes(query) ||
@@ -149,8 +175,71 @@ export default function Visitors() {
         );
     });
 
-    const TotalActive = data?.map(item => item.is_active).filter(Boolean).length;
-    const TotalDeparted = data?.map(item => !item.is_active).filter(Boolean).length;
+    const toggleCheckbox = (visitorId) => {
+        setSelectedIds(prevIds => {
+            const newIds = new Set(prevIds);
+            if (newIds.has(visitorId)) {
+                newIds.delete(visitorId);
+            } else {
+                newIds.add(visitorId);
+            }
+
+            if (newIds.size === 0) {
+                setIsBulkMode(false);
+            }
+
+            return newIds;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedIds.size === filteredData.length) {
+            setSelectedIds(new Set());
+            setIsBulkMode(false);
+        } else {
+            setSelectedIds(new Set(filteredData.map(item => item.id)));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        try {
+            const visitorsToDelete = filteredData.filter(item => selectedIds.has(item.id));
+            let successCount = 0;
+
+            for (const visitor of visitorsToDelete) {
+                const result = await moveVisitorToTrash(visitor.id, visitor);
+                if (result) {
+                    successCount++;
+                }
+            }
+
+            if (successCount > 0) {
+                showToast({
+                    type: 'success',
+                    title: 'Visitors Deleted',
+                    message: `${successCount} visitor(s) moved to trash.`,
+                });
+                setShowBulkDeleteAlert(false);
+                setSelectedIds(new Set());
+                setIsBulkMode(false);
+            } else {
+                showToast({
+                    type: 'error',
+                    title: 'Error',
+                    message: 'Failed to delete visitors',
+                });
+            }
+        } catch (error) {
+            showToast({
+                type: 'error',
+                title: 'Error',
+                message: 'Failed to delete visitors',
+            });
+        }
+    };
+
+    const TotalActive = displayVisitorData?.map(item => item.is_active).filter(Boolean).length;
+    const TotalDeparted = displayVisitorData?.map(item => !item.is_active).filter(Boolean).length;
 
     const totalVisitors = filteredData.length;
 
@@ -161,23 +250,78 @@ export default function Visitors() {
         message = 'No visitor found for the selected date.';
     }
 
-    const handleConfirmDelete = (event) => {
+    const handleConfirmDelete = async () => {
         try {
-            handleDeleteVisitor(event, selectedVisitor?.id, setShowAlert);
-            setSelectedVisitor(null);
+            if (selectedVisitor) {
+                const result = await moveVisitorToTrash(selectedVisitor.id, selectedVisitor);
+                if (result) {
+                    showToast({
+                        type: 'success',
+                        title: 'Visitor Moved to Trash',
+                        message: `${selectedVisitor.first_name} ${selectedVisitor.last_name} has been moved to trash.`,
+                    });
+                    setShowAlert(false);
+                    setSelectedVisitor(null);
+                } else {
+                    showToast({
+                        type: 'error',
+                        title: 'Error',
+                        message: 'Failed to move visitor to trash',
+                    });
+                }
+            }
         } catch (error) {
-            console.error('Error deleting visitor:', error);
+            showToast({
+                type: 'error',
+                title: 'Error',
+                message: 'Failed to move visitor to trash',
+            });
         }
     };
 
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
-                <View>
-                    <Text style={styles.headerTitle}>Visitor Records</Text>
-                    <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
-                </View>
+                {isBulkMode ? (
+                    <>
+                        <View style={styles.leftHeader}>
+                            <IconButton
+                                icon="close"
+                                size={20}
+                                iconColor={appTheme === "Dark" ? "#fff" : "#000"}
+                                onPress={() => {
+                                    setIsBulkMode(false);
+                                    setSelectedIds(new Set());
+                                }}
+                            />
+                            <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+                        </View>
+                        <View style={styles.btnContainer}>
+                            <TouchableOpacity onPress={toggleSelectAll}>
+                                <Text style={styles.addButtonText}>
+                                    {(selectedIds.size === filteredData.length && filteredData.length) > 0 ? 'Deselect All' : 'Select All'}
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={() => setShowBulkDeleteAlert(true)}>
+                                <MaterialIcon name="trash-can-outline" size={20} color="#fff" />
+                            </TouchableOpacity>
+                        </View>
+                    </>
+                ) : (
+                    <>
+                        <IconButton
+                            icon="arrow-left"
+                            size={20}
+                            color="#fff"
+                            onPress={() => navigation.goBack()}
+                            iconColor={appTheme === "Dark" ? "#fff" : "#000"}
+                        />
+                        <View>
+                            <Text style={styles.headerTitle}>Visitor Records</Text>
+                            <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
+                        </View>
+                    </>
+                )}
             </View>
             <ScrollView
                 style={styles.listContainer}
@@ -289,82 +433,116 @@ export default function Visitors() {
                         {filteredData?.map((item, index) => (
                             <TouchableOpacity
                                 key={item.id}
-                                style={styles.visitorCard}
-                                onPress={() => navigation.navigate('Visitor Details', { item, index })}
+                                style={styles.gridItem}
+                                onLongPress={() => {
+                                    if (!isBulkMode) {
+                                        setIsBulkMode(true);
+                                        setSelectedIds(new Set([item.id]));
+                                    } else {
+                                        toggleCheckbox(item.id);
+                                    }
+                                }}
+                                onPress={() => {
+                                    if (isBulkMode) {
+                                        toggleCheckbox(item.id);
+                                    } else {
+                                        navigation.navigate('Visitor Details', { item, index });
+                                    }
+                                }}
                             >
-                                <View style={styles.cardHeader}>
-                                    <View style={styles.cardHeaderLeft}>
-                                        <Text style={styles.visitorNumber}>
-                                            #{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
-                                        </Text>
-                                        <Text style={styles.visitorName}>
-                                            {item.first_name} {item.last_name}
-                                        </Text>
-                                    </View>
-                                    <Text style={styles.dateTime}>{formatDateTime(item.datetime)}</Text>
-                                </View>
+                                <View style={[
+                                    styles.visitorCard,
+                                    isBulkMode && selectedIds.has(item.id) && styles.cardSelected,
+                                    isBulkMode && { flexDirection: 'row', alignItems: 'center' }
+                                ]}>
+                                    {isBulkMode && (
+                                        <View style={styles.checkboxContainer}>
+                                            <Checkbox
+                                                status={selectedIds.has(item.id) ? 'checked' : 'unchecked'}
+                                                onPress={() => toggleCheckbox(item.id)}
+                                                color="#1E90FF"
+                                            />
+                                        </View>
+                                    )}
 
-                                <View style={styles.cardBody}>
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="bell" size={16} iconColor={item?.is_active ? '#318235' : '#26A69A'} style={styles.infoIcon} />
-                                        <Text style={[
-                                            styles.visitorNumber,
-                                            {
-                                                backgroundColor: item?.is_active ? '#318235' : 'transparent',
-                                                color: item?.is_active ? '#fff' : '#26A69A',
-                                                borderWidth: item?.is_active ? 0 : 1,
-                                                borderColor: item?.is_active ? 'transparent' : '#26A69A',
-                                            }
-                                        ]}>
-                                            {item?.is_active ? 'active' : 'departed'}
-                                        </Text>
-                                    </View>
+                                    <View>
+                                        <View style={styles.cardHeader}>
+                                            <View style={styles.cardHeaderLeft}>
+                                                <Text style={styles.visitorNumber}>
+                                                    #{index + 1}
+                                                </Text>
+                                                <Text style={styles.visitorName}>
+                                                    {item.first_name} {item.last_name}
+                                                </Text>
+                                            </View>
+                                            {!isBulkMode && (<Text style={styles.dateTime}>{formatDateTime(item.datetime)}</Text>)}
+                                        </View>
 
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="phone-outline" size={16} iconColor="#1E88E5" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>{item.phone_no}</Text>
-                                    </View>
+                                        <View style={styles.cardBody}>
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="bell" size={16} iconColor={item?.is_active ? '#318235' : '#26A69A'} style={styles.infoIcon} />
+                                                <Text style={[
+                                                    styles.visitorNumber,
+                                                    {
+                                                        backgroundColor: item?.is_active ? '#318235' : 'transparent',
+                                                        color: item?.is_active ? '#fff' : '#26A69A',
+                                                        borderWidth: item?.is_active ? 0 : 1,
+                                                        borderColor: item?.is_active ? 'transparent' : '#26A69A',
+                                                    }
+                                                ]}>
+                                                    {item?.is_active ? 'Active' : 'Departed'}
+                                                </Text>
+                                            </View>
 
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="map-marker" size={16} iconColor="#26A69A" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>{item.address}</Text>
-                                    </View>
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="phone-outline" size={16} iconColor="#1E88E5" style={styles.infoIcon} />
+                                                <Text style={styles.infoText}>{item.phone_no}</Text>
+                                            </View>
 
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="car" size={16} iconColor="#29B6F6" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>
-                                            {item.vehicle_type} {item.vehicle_no && `- ${item.vehicle_no}`}
-                                        </Text>
-                                    </View>
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="map-marker" size={16} iconColor="#26A69A" style={styles.infoIcon} />
+                                                <Text style={styles.infoText}>{item.address}</Text>
+                                            </View>
 
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="account-group" size={16} iconColor="#43A047" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>Meeting: {item.person_to_meet}</Text>
-                                    </View>
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="car" size={16} iconColor="#29B6F6" style={styles.infoIcon} />
+                                                <Text style={styles.infoText}>
+                                                    {item.vehicle_type} {item.vehicle_no && `- ${item.vehicle_no}`}
+                                                </Text>
+                                            </View>
 
-                                    <View style={styles.infoRow}>
-                                        <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
-                                        <Text style={styles.infoText}>
-                                            {item.apartment_name} - Flat {item.flat_no}, Floor {item.floor_no}
-                                        </Text>
-                                    </View>
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="account-group" size={16} iconColor="#43A047" style={styles.infoIcon} />
+                                                <Text style={styles.infoText}>Meeting: {item.person_to_meet}</Text>
+                                            </View>
 
-                                    <View style={styles.iconButtonContainer}>
-                                        <IconButton
-                                            icon="square-edit-outline"
-                                            size={20}
-                                            iconColor="#1E90FF"
-                                            onPress={() => navigation.navigate('Update Entry', { item })}
-                                        />
-                                        <IconButton
-                                            icon="delete"
-                                            size={20}
-                                            iconColor="#FF0000"
-                                            onPress={() => {
-                                                setSelectedVisitor(item);
-                                                setShowAlert(true);
-                                            }}
-                                        />
+                                            <View style={styles.infoRow}>
+                                                <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
+                                                <Text style={styles.infoText}>
+                                                    {item.apartment_name} - Flat {item.flat_no}, Floor {item.floor_no}
+                                                </Text>
+                                            </View>
+
+                                            {!isBulkMode && (
+                                                <View style={styles.iconButtonContainer}>
+                                                    <IconButton
+                                                        icon="square-edit-outline"
+                                                        size={20}
+                                                        iconColor="#1E90FF"
+                                                        onPress={() => navigation.navigate('Update Entry', { item })}
+                                                    />
+                                                    <IconButton
+                                                        icon="delete"
+                                                        size={20}
+                                                        iconColor="#FF0000"
+                                                        onPress={() => {
+                                                            setSelectedVisitor(item);
+                                                            setShowAlert(true);
+                                                        }}
+                                                    />
+                                                </View>
+                                            )}
+                                        </View>
                                     </View>
                                 </View>
                             </TouchableOpacity>
@@ -373,11 +551,20 @@ export default function Visitors() {
                 )}
                 <AlertModal
                     visible={showAlert}
-                    onConfirm={(event) => handleConfirmDelete(event)}
+                    title="Move to Trash?"
+                    message={`Are you sure you want to move ${selectedVisitor?.first_name} ${selectedVisitor?.last_name} to trash? You can restore it later.`}
+                    onConfirm={handleConfirmDelete}
                     onCancel={() => {
                         setShowAlert(false);
                         setSelectedVisitor(null);
                     }}
+                />
+                <AlertModal
+                    visible={showBulkDeleteAlert}
+                    title="Delete Visitors?"
+                    message={`${selectedIds.size} visitor(s) will be moved to trash. You can restore them later.`}
+                    onConfirm={handleBulkDelete}
+                    onCancel={() => setShowBulkDeleteAlert(false)}
                 />
             </ScrollView>
         </View>

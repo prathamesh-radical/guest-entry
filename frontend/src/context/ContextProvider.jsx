@@ -8,13 +8,298 @@ import { jwtDecode } from 'jwt-decode';
 import { navigationRef } from '../navigation/NavigationService';
 
 export const MyContext = createContext();
+const TRASH_STORAGE_KEY = 'apartment_trash';
+const FLAT_TRASH_STORAGE_KEY = 'flat_trash';
+const VISITOR_TRASH_STORAGE_KEY = 'visitor_trash';
 
 export const MyContextProvider = ({ children }) => {
     const [refreshKey, setRefreshKey] = useState(0);
     const [refreshing, setRefreshing] = useState(false);
     const [isTokenChecked, setIsTokenChecked] = useState(false);
+    const [appTheme, setAppTheme] = useState('Dark');
+    const [trashData, setTrashData] = useState([]);
+    const [flatTrashData, setFlatTrashData] = useState([]);
+    const [visitorTrashData, setVisitorTrashData] = useState([]);
+    const [deletedFlatIds, setDeletedFlatIds] = useState(new Set());
+    const [deletedVisitorIds, setDeletedVisitorIds] = useState(new Set());
+
     const triggerDataRefresh = () => {
         setRefreshKey(prevKey => prevKey + 1);
+    };
+
+    useEffect(() => {
+        const loadTrashData = async () => {
+            try {
+                const trash = await AsyncStorage.getItem(TRASH_STORAGE_KEY);
+                if (trash) {
+                    setTrashData(JSON.parse(trash));
+                }
+            } catch (error) {
+                throw error;
+            }
+        };
+        loadTrashData();
+    }, [refreshKey]);
+
+    // Load flat trash data from AsyncStorage
+    useEffect(() => {
+        const loadFlatTrashData = async () => {
+            try {
+                const flatTrash = await AsyncStorage.getItem(FLAT_TRASH_STORAGE_KEY);
+                if (flatTrash) {
+                    setFlatTrashData(JSON.parse(flatTrash));
+                }
+            } catch (error) {
+                throw error;
+            }
+        };
+        loadFlatTrashData();
+    }, [refreshKey]);
+
+    // Load visitor trash data from AsyncStorage
+    useEffect(() => {
+        const loadVisitorTrashData = async () => {
+            try {
+                const visitorTrash = await AsyncStorage.getItem(VISITOR_TRASH_STORAGE_KEY);
+                if (visitorTrash) {
+                    setVisitorTrashData(JSON.parse(visitorTrash));
+                }
+            } catch (error) {
+                throw error;
+            }
+        };
+        loadVisitorTrashData();
+    }, [refreshKey]);
+
+    // Save apartment trash data to AsyncStorage
+    const saveTrashData = async (trash) => {
+        try {
+            await AsyncStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(trash));
+            setTrashData(trash);
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    // Save flat trash data to AsyncStorage
+    const saveFlatTrashData = async (flatTrash) => {
+        try {
+            await AsyncStorage.setItem(FLAT_TRASH_STORAGE_KEY, JSON.stringify(flatTrash));
+            setFlatTrashData(flatTrash);
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    // Save visitor trash data to AsyncStorage
+    const saveVisitorTrashData = async (visitorTrash) => {
+        try {
+            await AsyncStorage.setItem(VISITOR_TRASH_STORAGE_KEY, JSON.stringify(visitorTrash));
+            setVisitorTrashData(visitorTrash);
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    // Soft delete apartment (move to trash)
+    const moveApartmentToTrash = async (apartmentId, apartmentData) => {
+        try {
+            const trashItem = {
+                ...apartmentData,
+                deletedAt: new Date().toISOString(),
+                originalId: apartmentId,
+            };
+            const updatedTrash = [...trashData, trashItem];
+            await saveTrashData(updatedTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Soft delete flat (move to trash)
+    const moveFlatToTrash = async (flatId, flatData) => {
+        try {
+            const trashItem = {
+                ...flatData,
+                deletedAt: new Date().toISOString(),
+                originalId: flatId,
+            };
+            const updatedFlatTrash = [...flatTrashData, trashItem];
+            await saveFlatTrashData(updatedFlatTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Restore apartment from trash
+    const restoreApartmentFromTrash = async (trashId) => {
+        try {
+            const updatedTrash = trashData.filter(item => item.originalId !== trashId);
+            await saveTrashData(updatedTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Restore flat from trash
+    const restoreFlatFromTrash = async (trashId) => {
+        try {
+            const updatedFlatTrash = flatTrashData.filter(item => item.originalId !== trashId);
+            await saveFlatTrashData(updatedFlatTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Permanently delete apartment from trash
+    const permanentlyDeleteFromTrash = async (trashId) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/apartment/deleteApartment`, {
+                params: { user_id },
+                data: { id: trashId },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedTrash = trashData.filter(item => item.originalId !== trashId);
+            await saveTrashData(updatedTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Permanently delete flat from trash
+    const permanentlyDeleteFlatFromTrash = async (trashId) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/flat/deleteFlat`, {
+                params: { user_id },
+                data: { id: trashId },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedFlatTrash = flatTrashData.filter(item => item.originalId !== trashId);
+            await saveFlatTrashData(updatedFlatTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Soft delete visitor (move to trash)
+    const moveVisitorToTrash = async (visitorId, visitorData) => {
+        try {
+            const trashItem = {
+                ...visitorData,
+                deletedAt: new Date().toISOString(),
+                originalId: visitorId,
+            };
+            const updatedVisitorTrash = [...visitorTrashData, trashItem];
+            await saveVisitorTrashData(updatedVisitorTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Restore visitor from trash
+    const restoreVisitorFromTrash = async (trashId) => {
+        try {
+            const updatedVisitorTrash = visitorTrashData.filter(item => item.originalId !== trashId);
+            await saveVisitorTrashData(updatedVisitorTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Permanently delete visitor from trash
+    const permanentlyDeleteVisitorFromTrash = async (trashId) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/visitors/deleteVisitor`, {
+                params: { user_id },
+                data: { id: trashId },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedVisitorTrash = visitorTrashData.filter(item => item.originalId !== trashId);
+            await saveVisitorTrashData(updatedVisitorTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Bulk permanently delete apartments from trash + DB
+    const bulkPermanentlyDeleteFromTrash = async (trashIds) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/apartment/bulkDeleteApartment`, {
+                params: { user_id },
+                data: { ids: trashIds },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedTrash = trashData.filter(item => !trashIds.includes(item.originalId));
+            await saveTrashData(updatedTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Bulk permanently delete flats from trash + DB
+    const bulkPermanentlyDeleteFlatFromTrash = async (trashIds) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/flat/bulkDeleteFlat`, {
+                params: { user_id },
+                data: { ids: trashIds },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedFlatTrash = flatTrashData.filter(item => !trashIds.includes(item.originalId));
+            await saveFlatTrashData(updatedFlatTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    };
+
+    // Bulk permanently delete visitors from trash + DB
+    const bulkPermanentlyDeleteVisitorFromTrash = async (trashIds) => {
+        try {
+            const { token, user_id } = await getAuth();
+            await axios.delete(`${BACKEND_URL}/api/visitors/bulkDeleteVisitor`, {
+                params: { user_id },
+                data: { ids: trashIds },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const updatedVisitorTrash = visitorTrashData.filter(item => !trashIds.includes(item.originalId));
+            await saveVisitorTrashData(updatedVisitorTrash);
+            triggerDataRefresh();
+            return true;
+        } catch (error) {
+            return false;
+        }
     };
 
     const handleLogout = async (reason = "manual") => {
@@ -84,6 +369,29 @@ export const MyContextProvider = ({ children }) => {
             if (logoutTimer) clearTimeout(logoutTimer);
         };
     }, []);
+
+    useEffect(() => {
+        const loadTheme = async () => {
+            try {
+                const savedTheme = await AsyncStorage.getItem("appTheme");
+                if (savedTheme) {
+                    setAppTheme(savedTheme);
+                }
+            } catch (error) {
+                throw error;
+            }
+        };
+        loadTheme();
+    }, []);
+
+    const updateTheme = async (theme) => {
+        try {
+            setAppTheme(theme);
+            await AsyncStorage.setItem("appTheme", theme);
+        } catch (error) {
+            throw error;
+        }
+    };
 
     const { data: apartmentData, loading: apartmentLoading } = useFetch('/api/apartment', refreshKey);
     const { data: flatData, loading: flatLoading } = useFetch('/api/flat', refreshKey);
@@ -340,7 +648,7 @@ export const MyContextProvider = ({ children }) => {
     };
 
     const values = {
-        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch 
+        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch, appTheme, updateTheme, trashData, moveApartmentToTrash, restoreApartmentFromTrash, permanentlyDeleteFromTrash, flatTrashData, moveFlatToTrash, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, visitorTrashData, moveVisitorToTrash, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash
     };
 
     return (

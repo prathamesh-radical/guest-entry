@@ -10,13 +10,13 @@ import EmailInput, { PasswordInput } from '../ui/InputFields';
 import LoadingScreen from './LoadingScreen';
 
 export default function Login() {
-    const { loginFormData: formData, loading, handleChange, refreshing, onRefresh, orientation, setGradientColor } = useContext(MyContext);
+    const { loginFormData: formData, loading, handleChange, refreshing, onRefresh, orientation, setGradientColor, appTheme } = useContext(MyContext);
     const { Wrapper, handleLogin } = useFunctions();
     const navigation = useNavigation();
     const route = useRoute();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
@@ -39,7 +39,7 @@ export default function Login() {
         >
             <AnimatedScreen style={styles.animatedWrapper}>
                 <View style={styles.iconContainer}>
-                    <Icon source="shield-outline" size={40} color="#fff" />
+                    <Icon source="shield-outline" size={40} color={appTheme === "Dark" ? "#fff" : "#000"} />
                 </View>
                 <Text style={styles.heading}>Welcome Back</Text>
                 <Text style={styles.subHead}>Sign in to your secure dashboard</Text>

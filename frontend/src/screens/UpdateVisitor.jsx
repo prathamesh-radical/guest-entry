@@ -1,45 +1,140 @@
-import React, { useCallback, useContext, useState, useEffect } from 'react';
-import { View, TextInput, ScrollView, RefreshControl, Dimensions, Text } from 'react-native';
+import React, { useCallback, useContext, useState, useEffect, useRef } from 'react';
+import { View, TextInput, ScrollView, RefreshControl, Dimensions, Text, TouchableOpacity, Switch } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import useFunctions from '../hooks/useFunctions';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { MyContext } from '../context/ContextProvider';
-import { Button, Icon, IconButton, Switch } from 'react-native-paper';
+import { Button, Icon, IconButton } from 'react-native-paper';
 import { Styles } from '../styles/AddVisitors';
 import LinearGradient from 'react-native-linear-gradient';
 import LoadingScreen from './LoadingScreen';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 
+const PURPOSE_OPTIONS = (appTheme) => [
+  {
+    label: 'Meet',
+    value: 'Meet',
+    icon: () => <Icon source="account-group" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Delivery',
+    value: 'Delivery',
+    icon: () => <Icon source="package-variant" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Servant',
+    value: 'Servant',
+    icon: () => <Icon source="account-wrench" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Other',
+    value: 'Other',
+    icon: () => <Icon source="dots-horizontal" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+];
+
+const VEHICLE_OPTIONS = (appTheme) => [
+  {
+    label: 'Walking',
+    value: 'Walking',
+    icon: () => <Icon source="walk" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Cycle',
+    value: 'Cycle',
+    icon: () => <Icon source="bike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Bike',
+    value: 'Bike',
+    icon: () => <Icon source="motorbike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+  {
+    label: 'Car',
+    value: 'Car',
+    icon: () => <Icon source="car" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+  },
+];
+
+function SectionHeader({ styles, color, title, topMargin }) {
+  return (
+    <View
+      style={[
+        styles.sectionHeader,
+        topMargin && styles.sectionHeaderTopMargin,
+      ]}>
+      <View style={[styles.sectionDot, { backgroundColor: color }]} />
+      <Text style={styles.sectionTitle}>{title}</Text>
+    </View>
+  );
+}
+
 export default function UpdateVisitor() {
     const {
-        updateVisitorFormData: formData, apartmentData, flatData, handleChange, dropdownValues, setDropdownValues, loading, refreshing, onRefresh, setUpdateVisitorFormData, orientation, setGradientColor, onUpdateToggleSwitch
+        updateVisitorFormData: formData, 
+        apartmentData, 
+        flatData, 
+        handleChange, 
+        dropdownValues, 
+        setDropdownValues, 
+        loading, 
+        refreshing, 
+        onRefresh, 
+        setUpdateVisitorFormData, 
+        orientation, 
+        setGradientColor, 
+        appTheme
     } = useContext(MyContext);
+    
     const { Wrapper, handleUpdateVisitor } = useFunctions();
     const route = useRoute();
-    const [open, setOpen] = useState({ vehicle_type: false, apartment: false, floor: false, flat: false });
+    const navigation = useNavigation();
+    
+    const { height, width } = Dimensions.get('window');
+    const isPortrait = orientation === 'portrait';
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
+    const purposeOptions = PURPOSE_OPTIONS(appTheme);
+    const vehicleOptions = VEHICLE_OPTIONS(appTheme);
+
+    const isMounted = useRef(true);
+
+    useEffect(() => {
+        isMounted.current = true;
+        return () => {
+            isMounted.current = false;
+        };
+    }, []);
+
+    const [open, setOpen] = useState({ 
+        vehicle_type: false, 
+        purpose: false,
+        apartment: false, 
+        floor: false, 
+        flat: false 
+    });
+
     const [items, setItems] = useState({
-        vehicle_type: [
-            { label: "Walking", value: "Walking", icon: () => <Icon source="walk" size={24} color="#fff" /> },
-            { label: "Cycle", value: "Cycle", icon: () => <Icon source="bike" size={24} color="#fff" /> },
-            { label: "Bike", value: "Bike", icon: () => <Icon source="motorbike" size={24} color="#fff" /> },
-            { label: "Car", value: "Car", icon: () => <Icon source="car" size={24} color="#fff" /> },
-        ],
+        vehicle_type: vehicleOptions,
+        purpose: purposeOptions,
         apartment: apartmentData.map((item) => ({
-            label: item.apartment_name, value: item.apartment_name, key: item.id.toString(), icon: () => <Icon source="office-building-outline" size={24} color="#fff" />
+            label: item.apartment_name, 
+            value: item.apartment_name, 
+            key: item.id.toString(), 
+            icon: () => <Icon source="office-building-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />
         })),
         floor: [],
         flat: [],
     });
-    const navigation = useNavigation();
-    const { height, width } = Dimensions.get('window');
-    const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+
+    const [errors, setErrors] = useState({});
     const selectedData = route.params.item;
+    
     const filterPerson = flatData.find((item) => (
         item.apartment_name === (selectedData?.apartment_name || dropdownValues.apartment) &&
         String(item.floor_no) === String(selectedData?.floor_no || dropdownValues.floor) &&
         String(item.flat_no) === String(selectedData?.flat_no || dropdownValues.flat)
     ));
+    
     const personName = selectedData?.person_to_meet || (filterPerson ? `${filterPerson.first_name || ''} ${filterPerson.last_name || ''}`.trim() : '');
     const displayApartment = dropdownValues.apartment ?? selectedData?.apartment_name ?? null;
     const displayFloor = dropdownValues.floor ?? selectedData?.floor_no ?? null;
@@ -68,7 +163,7 @@ export default function UpdateVisitor() {
                             label: item.floor_no,
                             value: item.floor_no,
                             key: `${item.apartment_name}-${item.floor_no}`,
-                            icon: () => <Icon source="floor-plan" size={24} color="#fff" />
+                            icon: () => <Icon source="floor-plan" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />
                         },
                     ];
             }, []);
@@ -79,7 +174,7 @@ export default function UpdateVisitor() {
                 label: item.flat_no,
                 value: item.flat_no,
                 key: `${item.apartment_name}-${item.floor_no}-${item.flat_no}`,
-                icon: () => <Icon source="home-outline" size={24} color="#fff" />,
+                icon: () => <Icon source="home-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
             }));
 
         setItems((prev) => ({
@@ -87,13 +182,14 @@ export default function UpdateVisitor() {
             floor: floorList,
             flat: flatList,
         }));
-    }, [selectedData, flatData, dropdownValues.apartment, dropdownValues.floor]);
+    }, [selectedData, flatData, dropdownValues.apartment, dropdownValues.floor, appTheme]);
 
     useEffect(() => {
         if (selectedData) {
             setDropdownValues((prev) => ({
                 ...prev,
                 vehicle_type: selectedData.vehicle_type ?? prev.vehicle_type,
+                purpose: selectedData.purpose ?? prev.purpose,
                 apartment: selectedData.apartment_name ?? prev.apartment,
                 floor: selectedData.floor_no ?? prev.floor,
                 flat: selectedData.flat_no ?? prev.flat,
@@ -105,7 +201,10 @@ export default function UpdateVisitor() {
                 last_name: selectedData?.last_name ?? prev.last_name,
                 phone_no: selectedData?.phone_no ?? prev.phone_no,
                 address: selectedData?.address ?? prev.address,
-                isActive: selectedData?.is_active ?? prev.is_active,
+                visitor_count: selectedData?.visitor_count ?? prev.visitor_count,
+                isActive: selectedData?.is_active ?? prev.isActive,
+                purpose: selectedData?.purpose ?? prev.purpose,
+                other_purpose: selectedData?.other_purpose ?? prev.other_purpose,
                 vehicle_type: selectedData?.vehicle_type ?? prev.vehicle_type,
                 vehicle_no: selectedData?.vehicle_no ?? prev.vehicle_no,
                 apartment_name: selectedData?.apartment_name ?? prev.apartment_name,
@@ -131,7 +230,7 @@ export default function UpdateVisitor() {
                             label: item.floor_no,
                             value: item.floor_no,
                             key: `${item.apartment_name}-${item.floor_no}`,
-                            icon: () => <Icon source="floor-plan" size={24} color="#fff" />
+                            icon: () => <Icon source="floor-plan" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />
                         },
                     ];
             }, []);
@@ -142,7 +241,7 @@ export default function UpdateVisitor() {
                 label: item.flat_no,
                 value: item.flat_no,
                 key: `${item.apartment_name}-${item.floor_no}-${item.flat_no}`,
-                icon: () => <Icon source="home-outline" size={24} color="#fff" />,
+                icon: () => <Icon source="home-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
             }));
 
         setItems((prev) => ({
@@ -150,7 +249,7 @@ export default function UpdateVisitor() {
             floor: floorList,
             flat: flatList,
         }));
-    }, [dropdownValues.apartment, dropdownValues.floor, flatData]);
+    }, [dropdownValues.apartment, dropdownValues.floor, flatData, appTheme]);
 
     useEffect(() => {
         const apt = dropdownValues.apartment ?? selectedData?.apartment_name;
@@ -173,238 +272,355 @@ export default function UpdateVisitor() {
         }
     }, [dropdownValues.apartment, dropdownValues.floor, dropdownValues.flat, flatData, selectedData, setUpdateVisitorFormData]);
 
+    const dropdownProps = (key, zIndex, zIndexInverse) => ({
+        open: open[key],
+        value: dropdownValues[key],
+        items: items[key],
+        setOpen: () => setOpen(prev => ({ ...prev, [key]: !prev[key] })),
+        setValue: cb =>
+            setDropdownValues(prev => ({ ...prev, [key]: cb(prev[key]) })),
+        setItems: newItems => setItems(prev => ({ ...prev, [key]: newItems })),
+        zIndex,
+        zIndexInverse,
+        listMode: 'SCROLLVIEW',
+        scrollViewProps: { nestedScrollEnabled: true },
+        style: styles.dropdownStyle,
+        dropDownContainerStyle: styles.dropDownContainerStyle,
+        placeholderStyle: styles.dropdownPlaceholderStyle,
+        arrowIconStyle: styles.dropdownArrowIconStyle,
+        listItemLabelStyle: styles.dropdownListItemLabelStyle,
+        listItemContainerStyle: { height: 40 },
+        textStyle: styles.dropdownTextStyle,
+        tickIconStyle: styles.dropdownTickIconStyle,
+    });
+
+    const handleBackAction = () => {
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        } else {
+            navigation.navigate('Security Hub');
+        }
+    };
+
     if (loading) return <LoadingScreen />;
 
     return (
         <View style={styles.container}>
             {/* Header */}
             <View style={styles.headerContainer}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
+                <IconButton
+                    icon="arrow-left"
+                    size={20}
+                    onPress={handleBackAction}
+                    iconColor={appTheme === "Dark" ? "#fff" : "#000"}
+                />
                 <View style={styles.headerContent}>
                     <Text style={styles.headerTitle}>Update Visitor Entry</Text>
                     <Text style={styles.headerSubtitle}>Update visitor information securely</Text>
                 </View>
             </View>
+
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#6600ff']} />}
-            >
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#635DFF']}
+                    />
+                }>
                 <AnimatedScreen>
                     <View style={styles.sectionContainer}>
-                        <View style={styles.sectionHeader}>
-                            <View style={styles.sectionDot} />
-                            <Text style={styles.sectionTitle}>Visitor Information</Text>
-                        </View>
+                        {/* SECTION 1 — Visitor Information */}
+                        <SectionHeader
+                            styles={styles}
+                            color="#4A90E2"
+                            title="Visitor Information"
+                        />
 
                         <View style={styles.nameRow}>
                             <View style={styles.nameContain}>
                                 <Text style={styles.fieldLabel}>First Name *</Text>
                                 <TextInput
                                     style={styles.inputField}
-                                    placeholder="Enter first name"
-                                    placeholderTextColor="#aaa"
+                                    placeholder="First name"
+                                    placeholderTextColor="#666"
                                     value={formData.first_name}
-                                    keyboardType="default"
-                                    onChangeText={(text) => handleChange("first_name")(text)}
+                                    onChangeText={text => {
+                                        handleChange('first_name')(text);
+                                        if (errors.first_name)
+                                            setErrors(p => ({ ...p, first_name: null }));
+                                    }}
                                 />
+                                {errors.first_name ? (
+                                    <Text style={styles.errorText}>{errors.first_name}</Text>
+                                ) : null}
                             </View>
                             <View style={styles.nameContain}>
                                 <Text style={styles.fieldLabel}>Last Name *</Text>
                                 <TextInput
                                     style={styles.inputField}
-                                    placeholder="Enter last name"
-                                    placeholderTextColor="#aaa"
+                                    placeholder="Last name"
+                                    placeholderTextColor="#666"
                                     value={formData.last_name}
-                                    keyboardType="default"
-                                    onChangeText={(text) => handleChange("last_name")(text)}
+                                    onChangeText={text => {
+                                        handleChange('last_name')(text);
+                                        if (errors.last_name)
+                                            setErrors(p => ({ ...p, last_name: null }));
+                                    }}
                                 />
+                                {errors.last_name ? (
+                                    <Text style={styles.errorText}>{errors.last_name}</Text>
+                                ) : null}
                             </View>
                         </View>
 
-                        <Text style={styles.fieldLabel}>Phone Number *</Text>
+                        <Text style={styles.fieldLabel}>Mobile Number *</Text>
                         <TextInput
                             style={styles.inputField}
-                            placeholder="Enter contact number"
-                            placeholderTextColor="#888"
+                            placeholder="Enter mobile number"
+                            placeholderTextColor="#666"
                             value={formData.phone_no}
                             keyboardType="number-pad"
-                            onChangeText={(text) => handleChange("phone_no")(text)}
+                            maxLength={10}
+                            onChangeText={text => {
+                                handleChange('phone_no')(text);
+                                if (errors.phone_no) setErrors(p => ({ ...p, phone_no: null }));
+                            }}
                         />
+                        {errors.phone_no ? (
+                            <Text style={styles.errorText}>{errors.phone_no}</Text>
+                        ) : null}
 
                         <Text style={styles.fieldLabel}>Address *</Text>
                         <TextInput
                             style={[styles.inputField, styles.textArea]}
-                            placeholder="Visitor's address"
-                            placeholderTextColor="#888"
+                            placeholder="Visitor's place / address"
+                            placeholderTextColor="#666"
                             value={formData.address}
-                            keyboardType="default"
-                            onChangeText={(text) => handleChange("address")(text)}
-                            multiline={true}
-                            numberOfLines={4}
+                            onChangeText={text => {
+                                handleChange('address')(text);
+                                if (errors.address) setErrors(p => ({ ...p, address: null }));
+                            }}
+                            multiline
+                            numberOfLines={2}
                             textAlignVertical="top"
                         />
+                        {errors.address ? (
+                            <Text style={styles.errorText}>{errors.address}</Text>
+                        ) : null}
 
-                        {/* Visitor Status */}
-                        <View style={[styles.sectionHeader, { marginTop: 15 }]}>
-                            <View style={[styles.sectionDot, { backgroundColor: '#9715FA' }]} />
-                            <Text style={styles.sectionTitle}>Visitor Status</Text>
+                        <View style={styles.visitorCountRow}>
+                            <View style={styles.counterContainer}>
+                                <Text style={styles.fieldLabel}>Number of Visitors *</Text>
+                                <View style={styles.counterRow}>
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
+                                        style={styles.counterBtn}
+                                        onPress={() => {
+                                            const curr = Number(formData.visitor_count) || 1;
+                                            if (curr > 1) handleChange('visitor_count')(String(curr - 1));
+                                        }}>
+                                        <Icon source="minus" size={22} color={appTheme === "Dark" ? "#fff" : "#000"} />
+                                    </TouchableOpacity>
+
+                                    <Text style={styles.counterValue}>
+                                        {formData.visitor_count || '1'}
+                                    </Text>
+
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
+                                        style={styles.counterBtn}
+                                        onPress={() => {
+                                            const curr = Number(formData.visitor_count) || 1;
+                                            handleChange('visitor_count')(String(curr + 1));
+                                        }}>
+                                        <Icon source="plus" size={22} color={appTheme === "Dark" ? "#fff" : "#000"} />
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+
+                            <View style={styles.isActiveContainer}>
+                                <Text style={styles.fieldLabel}>Is Active ?</Text>
+                                <View style={styles.switchWrapper}>
+                                    <Switch
+                                        value={formData.isActive || false}
+                                        onValueChange={(value) => handleChange('isActive')(value)}
+                                        trackColor={{ false: '#767577', true: '#43A047' }}
+                                        thumbColor={formData.isActive ? '#2E7D32' : '#f4f3f4'}
+                                    />
+                                    <Text style={styles.switchStatus}>
+                                        {formData.isActive ? 'Active' : 'Inactive'}
+                                    </Text>
+                                </View>
+                            </View>
                         </View>
 
-                        <View style={styles.vehicleRow}>
-                            <Text style={styles.fieldLabel}>Is Active? *</Text>
-                            <Switch color='#4dff94' value={!!formData?.isActive} onValueChange={onUpdateToggleSwitch} />
-                        </View>
+                        {/* SECTION 2 — Visit Details */}
+                        <SectionHeader
+                            styles={styles}
+                            color="#D133AB"
+                            title="Visit Details"
+                            topMargin
+                        />
 
-                        {/* Vehicle Details Section */}
-                        <View style={[styles.sectionHeader, { marginTop: 20 }]}>
-                            <View style={[styles.sectionDot, { backgroundColor: '#4A90E2' }]} />
-                            <Text style={styles.sectionTitle}>Vehicle Details</Text>
-                        </View>
+                        <Text style={styles.fieldLabel}>Purpose of Visit *</Text>
+                        <DropDownPicker
+                            {...dropdownProps('purpose', 5000, 1000)}
+                            placeholder="Select purpose"
+                            onChangeValue={value => {
+                                handleChange('purpose')(value);
+                                if (value !== 'Other') {
+                                    handleChange('other_purpose')('');
+                                }
+                                if (errors.purpose) setErrors(p => ({ ...p, purpose: null }));
+                                if (errors.other_purpose)
+                                    setErrors(p => ({ ...p, other_purpose: null }));
+                            }}
+                        />
+                        {errors.purpose ? (
+                            <Text style={styles.errorText}>{errors.purpose}</Text>
+                        ) : null}
+
+                        {formData.purpose === 'Other' && (
+                            <View style={{ marginTop: 10 }}>
+                                <Text style={styles.fieldLabel}>Specify Purpose *</Text>
+                                <TextInput
+                                    style={styles.inputField}
+                                    placeholder="Please describe the purpose"
+                                    placeholderTextColor="#666"
+                                    value={formData.other_purpose}
+                                    onChangeText={text => {
+                                        handleChange('other_purpose')(text);
+                                        if (errors.other_purpose)
+                                            setErrors(p => ({ ...p, other_purpose: null }));
+                                    }}
+                                />
+                                {errors.other_purpose ? (
+                                    <Text style={styles.errorText}>{errors.other_purpose}</Text>
+                                ) : null}
+                            </View>
+                        )}
+
+                        {/* SECTION 3 — Vehicle Details */}
+                        <SectionHeader
+                            styles={styles}
+                            color="#F5A623"
+                            title="Vehicle Details"
+                            topMargin
+                        />
 
                         <View style={styles.vehicleRow}>
                             <View style={styles.vehicleTypeContainer}>
                                 <Text style={styles.fieldLabel}>Vehicle Type *</Text>
                                 <DropDownPicker
-                                    open={open.vehicle_type}
-                                    value={dropdownValues.vehicle_type}
-                                    items={items.vehicle_type}
-                                    setOpen={() => setOpen((prev) => ({ ...prev, vehicle_type: !prev.vehicle_type }))}
-                                    setValue={(callback) => setDropdownValues((prev) => ({ ...prev, vehicle_type: callback(prev.vehicle_type) }))}
-                                    setItems={(newItems) => setItems((prev) => ({ ...prev, vehicle_type: newItems }))}
+                                    {...dropdownProps('vehicle_type', 4000, 2000)}
                                     placeholder="Select type"
-                                    placeholderStyle={{ color: "#888" }}
-                                    zIndex={4000}
-                                    zIndexInverse={1000}
-                                    listMode="SCROLLVIEW"
-                                    scrollViewProps={{ nestedScrollEnabled: true }}
-                                    style={styles.dropdownStyle}
-                                    dropDownContainerStyle={styles.dropDownContainerStyle}
-                                    arrowIconStyle={{ tintColor: '#888' }}
-                                    listItemLabelStyle={{ fontSize: 15, color: '#fff' }}
-                                    listItemContainerStyle={{ height: 40 }}
-                                    textStyle={{ fontSize: 15, color: '#fff' }}
-                                    tickIconStyle={{ tintColor: '#fff' }}
-                                    onChangeValue={(value) => handleChange("vehicle_type")(value)}
+                                    onChangeValue={value => {
+                                        handleChange('vehicle_type')(value);
+                                        if (errors.vehicle_type)
+                                            setErrors(p => ({ ...p, vehicle_type: null }));
+                                    }}
                                 />
+                                {errors.vehicle_type ? (
+                                    <Text style={styles.errorText}>{errors.vehicle_type}</Text>
+                                ) : null}
                             </View>
-                            {(formData?.vehicle_type === "Car" || formData?.vehicle_type === "Bike") && (
-                                <View style={styles.nameContain}>
-                                    <Text style={styles.fieldLabel}>Vehicle Number *</Text>
-                                    <TextInput
-                                        style={styles.inputField}
-                                        placeholder="Enter vehicle no"
-                                        placeholderTextColor="#888"
-                                        value={formData.vehicle_no}
-                                        keyboardType="default"
-                                        onChangeText={(text) => handleChange("vehicle_no")(text)}
-                                    />
-                                </View>
-                            )}
+                            {(formData?.vehicle_type === 'Car' ||
+                                formData?.vehicle_type === 'Bike') && (
+                                    <View style={styles.nameContain}>
+                                        <Text style={styles.fieldLabel}>Vehicle Number *</Text>
+                                        <TextInput
+                                            style={styles.inputField}
+                                            placeholder="e.g. MH12AB1234"
+                                            placeholderTextColor="#666"
+                                            value={formData.vehicle_no}
+                                            onChangeText={text => {
+                                                handleChange('vehicle_no')(text);
+                                                if (errors.vehicle_no)
+                                                    setErrors(p => ({ ...p, vehicle_no: null }));
+                                            }}
+                                            autoCapitalize="characters"
+                                        />
+                                        {errors.vehicle_no ? (
+                                            <Text style={styles.errorText}>{errors.vehicle_no}</Text>
+                                        ) : null}
+                                    </View>
+                                )}
                         </View>
 
-                        {/* Visit Information Section */}
-                        <View style={[styles.sectionHeader, { marginTop: 15 }]}>
-                            <View style={[styles.sectionDot, { backgroundColor: '#D133AB' }]} />
-                            <Text style={styles.sectionTitle}>Visit Information</Text>
-                        </View>
+                        {/* SECTION 4 — Visit Location */}
+                        <SectionHeader
+                            styles={styles}
+                            color="#9715FA"
+                            title="Visit Location"
+                            topMargin
+                        />
 
                         <Text style={styles.fieldLabel}>Select Building *</Text>
                         <DropDownPicker
-                            open={open.apartment}
-                            value={displayApartment}
-                            items={items.apartment}
-                            setOpen={() => setOpen((prev) => ({ ...prev, apartment: !prev.apartment }))}
-                            setValue={(callback) => setDropdownValues((prev) => ({ ...prev, apartment: callback(prev.apartment) }))}
-                            setItems={(newItems) => setItems((prev) => ({ ...prev, apartment: newItems }))}
+                            {...dropdownProps('apartment', 3000, 3000)}
                             placeholder="Choose building"
-                            placeholderStyle={{ color: "#888" }}
-                            zIndex={3000}
-                            zIndexInverse={2000}
-                            listMode="SCROLLVIEW"
-                            scrollViewProps={{ nestedScrollEnabled: true }}
-                            style={styles.dropdownStyle}
-                            dropDownContainerStyle={styles.dropDownContainerStyle}
-                            arrowIconStyle={{ tintColor: '#888' }}
-                            listItemLabelStyle={{ fontSize: 15, color: '#fff' }}
-                            listItemContainerStyle={{ height: 40 }}
-                            textStyle={{ fontSize: 15, color: '#fff' }}
-                            tickIconStyle={{ tintColor: '#fff' }}
-                            onChangeValue={(value) => handleChange("apartment_name")(value)}
+                            onChangeValue={value => {
+                                handleChange('apartment_name')(value);
+                                if (errors.apartment) setErrors(p => ({ ...p, apartment: null }));
+                            }}
                         />
+                        {errors.apartment ? (
+                            <Text style={styles.errorText}>{errors.apartment}</Text>
+                        ) : null}
 
                         <View style={styles.nameRow}>
                             <View style={styles.nameContain}>
-                                <Text style={styles.fieldLabel}>Select Floor No.*</Text>
+                                <Text style={styles.fieldLabel}>Floor No. *</Text>
                                 <DropDownPicker
-                                    open={open.floor}
-                                    value={displayFloor}
-                                    items={items.floor}
-                                    setOpen={() => setOpen((prev) => ({ ...prev, floor: !prev.floor }))}
-                                    setValue={(callback) => setDropdownValues((prev) => ({ ...prev, floor: callback(prev.floor) }))}
-                                    setItems={(newItems) => setItems((prev) => ({ ...prev, floor: newItems }))}
-                                    placeholder="Select Floor"
-                                    placeholderStyle={{ color: "#888" }}
-                                    zIndex={2000}
-                                    zIndexInverse={3000}
-                                    listMode="SCROLLVIEW"
-                                    scrollViewProps={{ nestedScrollEnabled: true }}
-                                    style={styles.dropdownStyle}
-                                    dropDownContainerStyle={styles.dropDownContainerStyle}
-                                    arrowIconStyle={{ tintColor: '#888' }}
-                                    listItemLabelStyle={{ fontSize: 15, color: '#fff' }}
-                                    listItemContainerStyle={{ height: 40 }}
-                                    textStyle={{ fontSize: 15, color: '#fff' }}
-                                    tickIconStyle={{ tintColor: '#fff' }}
-                                    onChangeValue={(value) => handleChange("floor_no")(value)}
+                                    {...dropdownProps('floor', 2000, 4000)}
+                                    placeholder="Floor"
+                                    onChangeValue={value => {
+                                        handleChange('floor_no')(value);
+                                        if (errors.floor) setErrors(p => ({ ...p, floor: null }));
+                                    }}
                                 />
+                                {errors.floor ? (
+                                    <Text style={styles.errorText}>{errors.floor}</Text>
+                                ) : null}
                             </View>
                             <View style={styles.nameContain}>
-                                <Text style={styles.fieldLabel}>Select Flat *</Text>
+                                <Text style={styles.fieldLabel}>Flat *</Text>
                                 <DropDownPicker
-                                    open={open.flat}
-                                    value={displayFlat}
-                                    items={items.flat}
-                                    setOpen={() => setOpen((prev) => ({ ...prev, flat: !prev.flat }))}
-                                    setValue={(callback) => setDropdownValues((prev) => ({ ...prev, flat: callback(prev.flat) }))}
-                                    setItems={(newItems) => setItems((prev) => ({ ...prev, flat: newItems }))}
-                                    placeholder="Choose Flat"
-                                    placeholderStyle={{ color: "#888" }}
-                                    zIndex={1000}
-                                    zIndexInverse={4000}
-                                    listMode="SCROLLVIEW"
-                                    scrollViewProps={{ nestedScrollEnabled: true }}
-                                    style={styles.dropdownStyle}
-                                    dropDownContainerStyle={styles.dropDownContainerStyle}
-                                    arrowIconStyle={{ tintColor: '#888' }}
-                                    listItemLabelStyle={{ fontSize: 15, color: '#fff' }}
-                                    listItemContainerStyle={{ height: 40 }}
-                                    textStyle={{ fontSize: 15, color: '#fff' }}
-                                    tickIconStyle={{ tintColor: '#fff' }}
-                                    onChangeValue={(value) => handleChange("flat_no")(value)}
+                                    {...dropdownProps('flat', 1000, 5000)}
+                                    placeholder="Flat"
+                                    onChangeValue={value => {
+                                        handleChange('flat_no')(value);
+                                        if (errors.flat) setErrors(p => ({ ...p, flat: null }));
+                                    }}
                                 />
+                                {errors.flat ? (
+                                    <Text style={styles.errorText}>{errors.flat}</Text>
+                                ) : null}
                             </View>
                         </View>
 
                         <Text style={styles.fieldLabel}>Person to Meet *</Text>
                         <TextInput
-                            style={[styles.inputField, { backgroundColor: '#262626', color: "#888" }]}
-                            placeholder="Name of person to visit"
-                            placeholderTextColor="#888"
+                            style={styles.inputFieldReadOnly}
+                            placeholder="Auto-filled from flat selection"
+                            placeholderTextColor="#555"
                             value={formData.person_to_meet}
-                            keyboardType="default"
-                            onChangeText={(text) => handleChange("person_to_meet")(text)}
-                            editable={true}
+                            editable={false}
                         />
+                        {errors.person_to_meet ? (
+                            <Text style={styles.errorText}>{errors.person_to_meet}</Text>
+                        ) : null}
 
                         {/* Submit Button */}
                         <LinearGradient
                             colors={['#635DFF', '#9715FA']}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}
-                            style={styles.buttonContainer}
-                        >
+                            style={styles.buttonContainer}>
                             <Button
                                 mode="contained"
                                 style={styles.submitButton}

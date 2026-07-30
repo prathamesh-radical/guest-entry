@@ -1,6 +1,6 @@
 import { formatDate, formatTime } from "./formatData";
 
-export const BACKEND_URL="https://www.guest-entry-backend.syolosoft.com";
+export const BACKEND_URL = "https://www.guest-entry-backend.syolosoft.com";
 
 // export const BACKEND_URL="http://192.168.1.90:3000";
 
@@ -105,11 +105,11 @@ export const BottomTabs = [
         iconColor: "#ffa366",
     },
     {
-        name: "Settings",
+        name: "Profile",
         label: "Profile",
         icon: "account-circle-outline",
         colors: ['#635DFF', '#9715FA'],
         iconBgColor: '#9F64FD',
         iconColor: "#deb4fd",
-    }
+    },
 ];

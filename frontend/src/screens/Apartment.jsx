@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useState } from 'react';
 import { Dimensions, RefreshControl, ScrollView, View, TouchableOpacity } from 'react-native';
 import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
-import { IconButton, Searchbar, Text } from 'react-native-paper';
+import { IconButton, Searchbar, Text, Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Styles } from '../styles/Apartment';
 import useFunctions from '../hooks/useFunctions';
@@ -13,8 +13,8 @@ import AlertModal from '../ui/modal/AlertModal';
 import EditApartmentModal from '../ui/modal/EditApartmentModal';
 
 export default function Apartment() {
-    const { apartmentData: data, refreshing, onRefresh, orientation, setGradientColor } = useContext(MyContext);
-    const { Wrapper, handleDeleteApartment } = useFunctions();
+    const { apartmentData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveApartmentToTrash, showToast, trashData } = useContext(MyContext);
+    const { Wrapper } = useFunctions();
     const [searchQuery, setSearchQuery] = useState('');
     const [showForm, setShowForm] = useState(false);
     const [showAlert, setShowAlert] = useState(false);
@@ -31,23 +31,34 @@ export default function Apartment() {
         sno: 'descending',
         name: 'ascending',
     });
+    const [isBulkMode, setIsBulkMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState(new Set());
+    const [showBulkDeleteAlert, setShowBulkDeleteAlert] = useState(false);
+
     const route = useRoute();
     const navigation = useNavigation();
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
             Wrapper(route);
             setGradientColor(['#42BFF4', '#28AEC9', '#35ADA6']);
+            setIsBulkMode(false);
+            setSelectedIds(new Set());
             return;
         }, [])
     );
 
-    const filteredData = data.filter((item) =>
-        item.apartment_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const getDeletedApartmentIds = () => {
+        return trashData.map(item => item.originalId);
+    };
+
+    const filteredData = data.filter((item) => {
+        const isDeleted = getDeletedApartmentIds().includes(item.id);
+        return !isDeleted && item.apartment_name.toLowerCase().includes(searchQuery.toLowerCase());
+    });
 
     const sortedData = [...filteredData].sort((a, b) => {
         if (sortColumn === 'sno') {
@@ -73,25 +84,143 @@ export default function Apartment() {
     const handleValueChange = (selectedValue) => {
         if (selectedValue) {
             toggleSort(selectedValue);
-            setValue(null);
         }
     };
 
-    const handleConfirmDelete = (event) => {
+    const toggleCheckbox = (apartmentId) => {
+        setSelectedIds(prevIds => {
+            const newIds = new Set(prevIds);
+            if (newIds.has(apartmentId)) {
+                newIds.delete(apartmentId);
+            } else {
+                newIds.add(apartmentId);
+            }
+
+            if (newIds.size === 0) {
+                setIsBulkMode(false);
+            }
+
+            return newIds;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedIds.size === sortedData.length) {
+            setSelectedIds(new Set());
+            setIsBulkMode(false);
+        } else {
+            setSelectedIds(new Set(sortedData.map(item => item.id)));
+        }
+    };
+
+    const handleBulkDelete = async () => {
         try {
-            handleDeleteApartment(event, selectedApartment?.id, setShowAlert);
-            setSelectedApartment(null);
+            const apartmentsToDelete = sortedData.filter(item => selectedIds.has(item.id));
+            let successCount = 0;
+
+            for (const apartment of apartmentsToDelete) {
+                const result = await moveApartmentToTrash(apartment.id, apartment);
+                if (result) {
+                    successCount++;
+                }
+            }
+
+            if (successCount > 0) {
+                showToast({
+                    type: 'success',
+                    title: 'Apartments Deleted',
+                    message: `${successCount} apartment(s) moved to trash.`,
+                });
+                setShowBulkDeleteAlert(false);
+                setSelectedIds(new Set());
+                setIsBulkMode(false);
+            } else {
+                showToast({
+                    type: 'error',
+                    title: 'Error',
+                    message: 'Failed to delete apartments',
+                });
+            }
         } catch (error) {
-            console.error('Error deleting apartment:', error);
+            showToast({
+                type: 'error',
+                title: 'Error',
+                message: 'Failed to delete apartments',
+            });
+        }
+    };
+
+    const handleConfirmDelete = async (event) => {
+        try {
+            const result = await moveApartmentToTrash(selectedApartment.id, selectedApartment);
+            if (result) {
+                showToast({
+                    type: 'success',
+                    title: 'Apartment Deleted',
+                    message: 'Apartment moved to trash. You can restore it later.',
+                });
+                setShowAlert(false);
+                setSelectedApartment(null);
+            } else {
+                showToast({
+                    type: 'error',
+                    title: 'Error',
+                    message: 'Failed to delete apartment',
+                });
+            }
+        } catch (error) {
+            showToast({
+                type: 'error',
+                title: 'Error',
+                message: 'Failed to delete apartment',
+            });
         }
     };
 
     return (
         <View style={styles.container}>
             <View style={styles.headerContainer}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
-                <Text style={styles.headerTitle}>Apartment Management</Text>
+                {isBulkMode ? (
+                    <>
+                        <View style={styles.leftHeader}>
+                            <IconButton
+                                icon="close"
+                                size={20}
+                                iconColor={styles.headerIconColor}
+                                onPress={() => {
+                                    setIsBulkMode(false);
+                                    setSelectedIds(new Set());
+                                }}
+                            />
+                            <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+                        </View>
+                        <View style={styles.btnContainer}>
+                            <TouchableOpacity style={styles.deleteButton} onPress={toggleSelectAll}>
+                                <Text style={styles.addButtonText}>
+                                    {(selectedIds.size === sortedData.length && sortedData.length) > 0 ? 'Deselect All' : 'Select All'}
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.deleteButton} onPress={() => setShowBulkDeleteAlert(true)}>
+                                <Icon name="trash-can-outline" size={20} color="#fff" />
+                            </TouchableOpacity>
+                        </View>
+                    </>
+                ) : (
+                    <>
+                        <View style={styles.leftHeader}>
+                            <IconButton icon="arrow-left" size={20} iconColor={styles.headerIconColor} onPress={() => navigation.goBack()} />
+                            <Text style={styles.headerTitle}>Apartment Management</Text>
+                        </View>
+                        <View style={styles.btnContainer}>
+                            <TouchableOpacity style={styles.addButton} onPress={() => setShowForm(!showForm)}>
+                                <Icon name="plus" size={20} color="#fff" />
+                                <Text style={styles.addButtonText}>Add</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </>
+                )}
             </View>
+
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false}
@@ -99,24 +228,19 @@ export default function Apartment() {
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#6600ff']} />}
             >
                 <AnimatedScreen>
-                    <TouchableOpacity style={styles.addButton} onPress={() => setShowForm(!showForm)}>
-                        <Icon name="plus" size={20} color="#fff" />
-                        <Text style={styles.addButtonText}>Add New Apartment</Text>
-                    </TouchableOpacity>
-
-                    {showForm && (
+                    {showForm && !isBulkMode && (
                         <AddApartmentModal setShowForm={setShowForm} />
                     )}
 
                     <View style={styles.searchBarContainer}>
                         <Searchbar
                             placeholder="Search apartments..."
-                            placeholderTextColor='#888'
+                            placeholderTextColor={styles.placeholderColor}
                             icon="magnify"
-                            iconColor='#888'
+                            iconColor={styles.placeholderColor}
                             clearIcon='close'
                             elevation={0}
-                            inputStyle={styles.searchBarInput}
+                            inputStyle={[styles.searchBarInput, { color: styles.searchInputColor }]}
                             autoCorrect={false}
                             spellCheck={false}
                             onChangeText={setSearchQuery}
@@ -139,7 +263,7 @@ export default function Apartment() {
                             arrowIconStyle={styles.arrowIcon}
                             tickIconStyle={styles.tickIcon}
                             iconContainerStyle={styles.iconContainer}
-                            listItemLabelStyle={{ color: '#fff' }}
+                            listItemLabelStyle={{ color: styles.dropdownTextColor }}
                             listMode="SCROLLVIEW"
                             scrollViewProps={{
                                 nestedScrollEnabled: true,
@@ -158,8 +282,36 @@ export default function Apartment() {
                     ) : (
                         <View style={styles.gridContainer}>
                             {sortedData.map((item, index) => (
-                                <View key={item.id} style={styles.gridItem}>
-                                    <View style={styles.card}>
+                                <TouchableOpacity
+                                    key={item.id}
+                                    style={styles.gridItem}
+                                    onLongPress={() => {
+                                        if (!isBulkMode) {
+                                            setIsBulkMode(true);
+                                            setSelectedIds(new Set([item.id]));
+                                        } else {
+                                            toggleCheckbox(item.id);
+                                        }
+                                    }}
+                                    onPress={() => {
+                                        if (isBulkMode) {
+                                            toggleCheckbox(item.id);
+                                        }
+                                    }}
+                                >
+                                    <View style={[
+                                        styles.card,
+                                        isBulkMode && selectedIds.has(item.id) && styles.cardSelected
+                                    ]}>
+                                        {isBulkMode && (
+                                            <View style={styles.checkboxContainer}>
+                                                <Checkbox
+                                                    status={selectedIds.has(item.id) ? 'checked' : 'unchecked'}
+                                                    onPress={() => toggleCheckbox(item.id)}
+                                                    color="#1E90FF"
+                                                />
+                                            </View>
+                                        )}
                                         <View style={styles.cardContent}>
                                             <View style={styles.cardTitleContainer}>
                                                 <View style={styles.numberBadge}>
@@ -174,45 +326,56 @@ export default function Apartment() {
                                                         Added: {item.date ? new Date(item.date).toLocaleDateString('en-GB') : null}
                                                     </Text>
                                                 </View>
-                                                <View style={styles.iconButtonContainer}>
-                                                    <IconButton 
-                                                        icon="square-edit-outline" 
-                                                        size={20} 
-                                                        iconColor="#1E90FF"
-                                                        onPress={() => {
-                                                            setSelectedApartment(item);
-                                                            setShowEditModal(true);
-                                                        }}
-                                                    />
-                                                    <IconButton
-                                                        icon="delete"
-                                                        size={20}
-                                                        iconColor="#FF0000"
-                                                        onPress={() => {
-                                                            setSelectedApartment(item);
-                                                            setShowAlert(true);
-                                                        }}
-                                                    />
-                                                </View>
+                                                {!isBulkMode && (
+                                                    <View style={styles.iconButtonContainer}>
+                                                        <IconButton
+                                                            icon="square-edit-outline"
+                                                            size={20}
+                                                            iconColor="#1E90FF"
+                                                            onPress={() => {
+                                                                setSelectedApartment(item);
+                                                                setShowEditModal(true);
+                                                            }}
+                                                        />
+                                                        <IconButton
+                                                            icon="delete"
+                                                            size={20}
+                                                            iconColor="#FF0000"
+                                                            onPress={() => {
+                                                                setSelectedApartment(item);
+                                                                setShowAlert(true);
+                                                            }}
+                                                        />
+                                                    </View>
+                                                )}
                                             </View>
                                             <View style={styles.iconButton}>
                                                 <Icon name="office-building" size={28} color="#1E90FF" />
                                             </View>
                                         </View>
                                     </View>
-                                </View>
+                                </TouchableOpacity>
                             ))}
                         </View>
                     )}
                     <AlertModal
                         visible={showAlert}
+                        title="Move to Trash?"
+                        message={`Are you sure you want to move ${selectedApartment?.apartment_name} to trash? You can restore it later.`}
                         onConfirm={(event) => handleConfirmDelete(event)}
                         onCancel={() => {
                             setShowAlert(false);
                             setSelectedApartment(null);
                         }}
                     />
-                    <EditApartmentModal 
+                    <AlertModal
+                        visible={showBulkDeleteAlert}
+                        title="Move to Trash?"
+                        message={`${selectedIds.size} apartment(s) will be moved to trash. You can restore them later.`}
+                        onConfirm={handleBulkDelete}
+                        onCancel={() => setShowBulkDeleteAlert(false)}
+                    />
+                    <EditApartmentModal
                         visible={showEditModal}
                         onClose={() => {
                             setShowEditModal(false);

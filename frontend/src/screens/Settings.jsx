@@ -1,27 +1,24 @@
-import { RefreshControl, ScrollView, View, Text, Dimensions, TextInput } from 'react-native';
-import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
-import useFunctions from '../hooks/useFunctions';
-import { AnimatedScreen } from '../components/AnimatedScreen';
-import { useCallback, useContext, useState } from 'react';
+import { View, Text, Dimensions, ScrollView, RefreshControl, TouchableOpacity } from 'react-native'
+import React, { useCallback, useContext, useState } from 'react'
 import { MyContext } from '../context/ContextProvider';
-import { ActivityIndicator, Avatar, Button, Divider, Icon, IconButton, TextInput as PaperInput } from 'react-native-paper';
+import useFunctions from '../hooks/useFunctions';
+import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
+import { IconButton, Button, ActivityIndicator, Divider, Icon } from 'react-native-paper';
 import { Styles } from '../styles/Settings';
-import LinearGradient from 'react-native-linear-gradient';
+import { AnimatedScreen } from '../components/AnimatedScreen';
 import DeleteAccountModal from '../components/DeleteAccountModal';
 import FinalDeleteConfirmationModal from '../components/FinalDeleteConfirmationModal';
+import { TextInput as PaperInput } from 'react-native-paper';
 
-export default function SettingScreen() {
+export default function Settings() {
     const {
-        loading, userData, refreshKey, refreshing, onRefresh, visitorData, orientation, setGradientColor, userDataToUpdate, userPasswordUpdate, handleChange
+        loading, refreshKey, refreshing, onRefresh, orientation, setGradientColor, userPasswordUpdate, handleChange, appTheme, updateTheme, showToast
     } = useContext(MyContext);
-    const {
-        Wrapper, handleUpdateUserData, handleUpdateUserPassword, handleVerifyPassword, handleDeleteUserAccount
-    } = useFunctions();
-
-    const [passwordVisible, setPasswordVisible] = useState({ current: false, newPass: false, confirm: false });
+    const { Wrapper, handleUpdateUserPassword, handleVerifyPassword, handleDeleteUserAccount } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
-    const [isEditing, setIsEditing] = useState(false);
+
+    const [passwordVisible, setPasswordVisible] = useState({ current: false, newPass: false, confirm: false });
     const [showForm, setShowForm] = useState(false);
     const [showDangerZone, setShowDangerZone] = useState(false);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -29,43 +26,18 @@ export default function SettingScreen() {
 
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
-    const styles = Styles({ width, height, isPortrait });
-    const userName = userData[0]?.first_name + ' ' + userData[0]?.last_name;
-    const initials = (userData[0]?.first_name?.[0] || '').toUpperCase() + (userData[0]?.last_name?.[0] || '').toUpperCase();
-    const isForm = showForm === true;
-
-    let daysActive = 0;
-    if (userData[0]?.date) {
-        const joinDate = new Date(userData[0].date);
-        const today = new Date();
-        const diffTime = Math.abs(today - joinDate);
-        daysActive = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    }
+    const styles = Styles({ width, height, isPortrait, theme: appTheme });
 
     useFocusEffect(
         useCallback(() => {
             Wrapper(route);
-            setGradientColor(['#E84E49', '#F8A634']);
+            setGradientColor(['#475569', '#0F172A']);
             return;
         }, [refreshKey])
     );
 
     const togglePasswordVisibility = (field) => {
         setPasswordVisible(prev => ({ ...prev, [field]: !prev[field] }));
-    };
-
-    const handleSave = async (event) => {
-        event.preventDefault();
-        await handleUpdateUserData(event);
-        setIsEditing(false);
-    };
-
-    const toggleEditMode = (event) => {
-        if (isEditing) {
-            handleSave(event);
-        } else {
-            setIsEditing(true);
-        }
     };
 
     const onVerifyIdentity = (event) => {
@@ -80,13 +52,22 @@ export default function SettingScreen() {
         setIsFinalConfirmVisible(false);
     };
 
+    const handleThemeChange = async (theme) => {
+        await updateTheme(theme);
+        showToast({
+            type: 'success',
+            title: 'Theme Updated',
+            message: `App theme changed to ${theme} mode`,
+        });
+    };
+
     return (
         <View style={styles.container}>
             <DeleteAccountModal
                 visible={isDeleteModalVisible}
                 onDismiss={() => setIsDeleteModalVisible(false)}
                 onConfirm={(event) => onVerifyIdentity(event)}
-                loading={loading} // MyContext se loading state
+                loading={loading}
                 styles={styles}
             />
             <FinalDeleteConfirmationModal
@@ -97,9 +78,15 @@ export default function SettingScreen() {
             />
 
             <View style={styles.header}>
-                <IconButton icon="arrow-left" size={24} color="#fff" onPress={() => navigation.goBack()} iconColor="#fff" />
+                <IconButton
+                    icon="arrow-left"
+                    size={20}
+                    color="#fff"
+                    onPress={() => navigation.goBack()}
+                    iconColor={appTheme === "Dark" ? "#fff" : "#000"}
+                />
                 <View>
-                    <Text style={styles.headerTitle}>My Profile</Text>
+                    <Text style={styles.headerTitle}>General Settings</Text>
                     <Text style={styles.headerSubtitle}>Manage your account settings</Text>
                 </View>
             </View>
@@ -117,115 +104,53 @@ export default function SettingScreen() {
                 }
             >
                 <AnimatedScreen>
-                    <View style={styles.profileCard}>
-                        <Avatar.Text
-                            size={100}
-                            label={initials}
-                            style={styles.avatar}
-                            labelStyle={styles.avatarLabel}
-                        />
-                        <Text style={styles.userName}>{userName}</Text>
-                        <View style={styles.badgeContainer}>
-                            <Icon source="shield-check" size={14} color="#fff" />
-                            <Text style={styles.badgeText}>Security Manager</Text>
-                        </View>
-                    </View>
-
+                    {/* Appearance Settings Section */}
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleContainer}>
-                            <Icon source="circle" size={10} color="#1B7EDA" />
-                            <Text style={styles.sectionTitle}>Personal Information</Text>
-                            <View style={styles.editIconContainer}>
-                                {loading ? (
-                                    <ActivityIndicator size="small" color="#fff" />
-                                ) : (
-                                    <IconButton
-                                        mode='outlined'
-                                        icon={isEditing ? "content-save-outline" : "pencil-outline"}
-                                        iconColor='#fff'
-                                        size={15}
-                                        onPress={toggleEditMode}
-                                    />
-                                )}
-                            </View>
+                            <Icon source="circle" size={10} color="#7C3AED" />
+                            <Text style={styles.sectionTitle}>Appearance Settings</Text>
                         </View>
                         <View style={styles.infoItem}>
-                            <View style={styles.nameContainer}>
-                                <View style={{ flex: 1, width: '48%' }}>
-                                    <Text style={styles.label}>First Name</Text>
-                                    <View style={[styles.inputFieldWrapper, { borderColor: "#1E88E5" }]}>
-                                        <Icon source="account-outline" size={20} color="#1E88E5" />
-                                        <TextInput
-                                            style={styles.nativeInput}
-                                            value={userDataToUpdate?.first_name || ''}
-                                            onChangeText={(text) => handleChange("first_name")(text)}
-                                            placeholder="First Name"
-                                            placeholderTextColor="#888"
-                                            editable={isEditing}
-                                            cursorColor="#fff"
-                                        />
-                                    </View>
-                                </View>
-
-                                {/* Last Name Field */}
-                                <View style={{ flex: 1, width: '48%' }}>
-                                    <Text style={styles.label}>Last Name</Text>
-                                    <View
-                                        style={[
-                                            styles.inputFieldWrapper, { backgroundColor: "#202D26", borderColor: "#26A69A" }
-                                        ]}
-                                    >
-                                        <Icon source="account-outline" size={20} color="#26A69A" />
-                                        <TextInput
-                                            style={styles.nativeInput}
-                                            value={userDataToUpdate?.last_name || ''}
-                                            onChangeText={(text) => handleChange("last_name")(text)}
-                                            placeholder="Last Name"
-                                            placeholderTextColor="#888"
-                                            editable={isEditing}
-                                            cursorColor="#fff"
-                                        />
-                                    </View>
+                            <View style={styles.appearanceContainer}>
+                                <Icon source="palette-outline" size={40} color="#7C3AED" />
+                                <View style={styles.securityTextContainer}>
+                                    <Text style={styles.securityLabel}>Theme & Display</Text>
+                                    <Text style={styles.securityDescription}>Customize your app appearance and theme preferences</Text>
                                 </View>
                             </View>
-                            <Text style={[styles.label, { marginTop: 10 }]}>Phone Number</Text>
-                            <View style={[styles.inputFieldWrapper, { borderColor: "#1E88E5", marginTop: 0 }]}>
-                                <Icon source="phone-outline" size={20} color="#1E88E5" />
-                                <TextInput
-                                    style={styles.nativeInput}
-                                    value={userDataToUpdate?.phone_no != null ? String(userDataToUpdate.phone_no) : ''}
-                                    onChangeText={(text) => handleChange("phone_no")(text)}
-                                    placeholder="Phone Number"
-                                    placeholderTextColor="#888"
-                                    keyboardType="numeric"
-                                    editable={isEditing}
-                                    cursorColor="#fff"
-                                />
-                            </View>
-
-                            {/* Email Field */}
-                            <Text style={[styles.label, { marginTop: 10 }]}>Email Address</Text>
-                            <View
-                                style={[
-                                    styles.inputFieldWrapper,
-                                    { backgroundColor: "#202D26", borderColor: "#26A69A", marginTop: 0 }
-                                ]}
-                            >
-                                <Icon source="email-outline" size={20} color="#26A69A" />
-                                <TextInput
-                                    style={styles.nativeInput}
-                                    value={userDataToUpdate?.email || ''}
-                                    onChangeText={(text) => handleChange("email")(text)}
-                                    placeholder="Email Address"
-                                    placeholderTextColor="#888"
-                                    keyboardType="email-address"
-                                    editable={isEditing}
-                                    cursorColor="#fff"
-                                    autoCapitalize="none"
-                                />
+                            
+                            <View style={styles.themeOptionContainer}>
+                                <TouchableOpacity
+                                    onPress={() => handleThemeChange('Dark')}
+                                    style={[
+                                        styles.themeOption,
+                                        appTheme === 'Dark' && { borderColor: '#7C3AED', borderWidth: 2 }
+                                    ]}
+                                >
+                                    <View style={[styles.themePreview, { backgroundColor: '#1a1f26' }]} />
+                                    <Text style={styles.themeLabel}>Dark Mode</Text>
+                                    {appTheme === 'Dark' && (
+                                        <Icon source="check-circle" size={16} color="#7C3AED" style={{ position: 'absolute', top: 8, right: 8 }} />
+                                    )}
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    onPress={() => handleThemeChange('Light')}
+                                    style={[
+                                        styles.themeOption,
+                                        appTheme === 'Light' && { borderColor: '#7C3AED', borderWidth: 2 }
+                                    ]}
+                                >
+                                    <View style={[styles.themePreview, { backgroundColor: '#f5f5f5' }]} />
+                                    <Text style={styles.themeLabel}>Light Mode</Text>
+                                    {appTheme === 'Light' && (
+                                        <Icon source="check-circle" size={16} color="#7C3AED" style={{ position: 'absolute', top: 8, right: 8 }} />
+                                    )}
+                                </TouchableOpacity>
                             </View>
                         </View>
                     </View>
+
+                    {/* Security Settings Section */}
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleContainer}>
                             <Icon source="circle" size={10} color="#1B7EDA" />
@@ -240,20 +165,27 @@ export default function SettingScreen() {
                                 </View>
                             </View>
                             <Button
-                                icon={isForm ? "lock-off" : "lock-reset"}
-                                children={isForm ? "Cancel Change Password" : "Change Password"}
+                                icon={showForm ? "lock-off" : "lock-reset"}
+                                children={showForm ? "Cancel Change Password" : "Change Password"}
                                 mode="contained-tonal"
-                                style={[styles.button, { backgroundColor: isForm ? '#EE4242' : '#1E90FF' }]}
+                                style={[styles.button, { backgroundColor: showForm ? '#EE4242' : '#1E90FF' }]}
                                 labelStyle={styles.buttonLabelStyle}
                                 onPress={() => setShowForm(!showForm)}
                             />
                             {showForm && (
                                 <>
                                     <Divider style={styles.divider} />
-                                    <Text style={[styles.label, { marginTop: 10 }]}>New Password</Text>
+                                    <Text style={styles.label}>New Password</Text>
                                     <PaperInput
-                                        left={<PaperInput.Icon icon="lock-outline" color="#26A69A" />}
-                                        right={<PaperInput.Icon icon={passwordVisible.newPass ? "eye-outline" : "eye-off-outline"} color="#aaa" onPress={() => togglePasswordVisibility('newPass')} />}
+                                        left={<PaperInput.Icon icon="lock-outline" color="#26A69A" size={20} />}
+                                        right={
+                                            <PaperInput.Icon
+                                                icon={passwordVisible.newPass ? "eye-outline" : "eye-off-outline"}
+                                                color="#aaa"
+                                                size={20}
+                                                onPress={() => togglePasswordVisibility('newPass')}
+                                            />
+                                        }
                                         style={[styles.inputField, { backgroundColor: "#202D26", borderColor: "#26A69A" }]}
                                         textColor='#fff'
                                         placeholder="New Password"
@@ -268,8 +200,15 @@ export default function SettingScreen() {
                                     />
                                     <Text style={[styles.label, { marginTop: 10 }]}>Confirm New Password</Text>
                                     <PaperInput
-                                        left={<PaperInput.Icon icon="lock-outline" color="#1E88E5" />}
-                                        right={<PaperInput.Icon icon={passwordVisible.confirm ? "eye-outline" : "eye-off-outline"} color="#aaa" onPress={() => togglePasswordVisibility('confirm')} />}
+                                        left={<PaperInput.Icon icon="lock-outline" color="#1E88E5" size={20} />}
+                                        right={
+                                            <PaperInput.Icon
+                                                icon={passwordVisible.confirm ? "eye-outline" : "eye-off-outline"}
+                                                color="#aaa"
+                                                size={20}
+                                                onPress={() => togglePasswordVisibility('confirm')}
+                                            />
+                                        }
                                         style={[styles.inputField, { backgroundColor: "#1D2C2D", borderColor: "#1E88E5" }]}
                                         textColor='#fff'
                                         placeholder="Confirm New Password"
@@ -294,6 +233,10 @@ export default function SettingScreen() {
                                 </>
                             )}
                         </View>
+                    </View>
+
+                    {/* Danger Zone Section */}
+                    <View style={[styles.sectionHeader, {marginBottom: 0}]}>
                         <View style={styles.sectionTitleContainer}>
                             <Icon source="circle" size={10} color="#FF5252" />
                             <Text style={styles.sectionTitle}>Danger Zone</Text>
@@ -325,7 +268,7 @@ export default function SettingScreen() {
                                 <View style={styles.dangerFormContent}>
                                     <Divider style={[styles.divider, { backgroundColor: 'rgba(255, 82, 82, 0.2)' }]} />
 
-                                    <View style={{ marginBottom: 15 }}>
+                                    <View>
                                         <Text style={[styles.label, { color: '#FF8A80', fontWeight: '700', marginBottom: 5 }]}>
                                             Warning: This is permanent
                                         </Text>
@@ -349,41 +292,8 @@ export default function SettingScreen() {
                             )}
                         </View>
                     </View>
-                    <View style={styles.statsContainer}>
-                        <View style={styles.statsTitleContainer}>
-                            <Icon source="circle" size={10} color="#35A375" />
-                            <Text style={styles.statsTitle}>Performance Stats</Text>
-                            <View style={styles.editIconContainer}>
-                                <Icon source="seal-variant" size={18} color="#43A047" />
-                            </View>
-                        </View>
-                        <View style={styles.stats}>
-                            <LinearGradient
-                                colors={['#419C45', '#246D29']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 1 }}
-                                style={styles.statCard}
-                            >
-                                <View style={[styles.statIcon, { backgroundColor: "#428846" }]}></View>
-                                <Text style={styles.statNumber}>{visitorData?.length}</Text>
-                                <Text style={styles.statLabel}>Visitors Registered</Text>
-                                <Text style={styles.statSubLabel}>📈 This month</Text>
-                            </LinearGradient>
-                            <LinearGradient
-                                colors={['#1D85E2', '#0D49A4']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 1 }}
-                                style={styles.statCard}
-                            >
-                                <View style={[styles.statIcon, { backgroundColor: "#2C72C4" }]}></View>
-                                <Text style={styles.statNumber}>{daysActive}</Text>
-                                <Text style={styles.statLabel}>Days Active</Text>
-                                <Text style={styles.statSubLabel}>📅 Since joining</Text>
-                            </LinearGradient>
-                        </View>
-                    </View>
                 </AnimatedScreen>
             </ScrollView>
         </View>
-    );
+    )
 }

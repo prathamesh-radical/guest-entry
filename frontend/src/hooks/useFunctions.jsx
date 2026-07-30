@@ -421,9 +421,7 @@ export default function useFunctions() {
       let response;
 
       if (image) {
-        // send multipart/form-data with the image
         const formData = new FormData();
-        // append all visitor fields
         Object.keys(visitorFormData).forEach(key => {
           formData.append(key, visitorFormData[key]);
         });
@@ -496,7 +494,7 @@ export default function useFunctions() {
   async function handleUpdateVisitor(event, id) {
     event.preventDefault();
     setLoading(true);
-    console.log('Updating visitor with id:', id);
+
     try {
       const token = await AsyncStorage.getItem('token');
       const userId = await AsyncStorage.getItem('id');
@@ -520,7 +518,6 @@ export default function useFunctions() {
           title: 'Oops!',
           message: data.message,
         });
-        console.log('not ok', data);
       } else {
         showToast({
           type: 'success',
@@ -537,7 +534,6 @@ export default function useFunctions() {
         title: 'Oops!',
         message: error.message,
       });
-      console.log('error', error);
     } finally {
       setLoading(false);
     }
@@ -798,8 +794,10 @@ export default function useFunctions() {
     let title = '';
     if (route?.name === 'CustomVisitors' || route?.name === 'Visitor Details') {
       title = 'Visitor Log';
-    } else if (route?.name === 'Settings') {
+    } else if (route?.name === 'Profile') {
       title = 'Your Profile';
+    } else if (route?.name === 'Settings') {
+      title = 'Settings';
     } else {
       title = route?.name;
     }
@@ -841,9 +839,17 @@ export default function useFunctions() {
           <View style={[styles.iconContainer, { backgroundColor: '#EF7F70' }]}>
             <Icon source="shield-outline" size={25} color="#fff" />
           </View>
-        ) : route.name === 'Settings' ? (
+        ) : route.name === 'Profile' ? (
           <View style={[styles.iconContainer, { backgroundColor: '#EF7F70' }]}>
             <Icon source="account-outline" size={25} color="#fff" />
+          </View>
+        ) : route.name === 'Trash' ? (
+          <View style={[styles.iconContainer, { backgroundColor: '#EF4444' }]}>
+            <Icon source="trash-can-outline" size={25} color="#fff" />
+          </View>
+        ) : route.name === 'Settings' ? (
+          <View style={[styles.iconContainer, { backgroundColor: '#64748B' }]}>
+            <Icon source="cog-outline" size={25} color="#CBD5E1" />
           </View>
         ) : route.name === 'Analytics' ? (
           <View style={[styles.iconContainer, { backgroundColor: '#F9B868' }]}>
