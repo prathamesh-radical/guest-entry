@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import useFetch from '../hooks/useFetch';
 import { jwtDecode } from 'jwt-decode';
 import { navigationRef } from '../navigation/NavigationService';
+import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
 
 export const MyContext = createContext();
 const TRASH_STORAGE_KEY = 'apartment_trash';
@@ -20,12 +21,36 @@ export const MyContextProvider = ({ children }) => {
     const [trashData, setTrashData] = useState([]);
     const [flatTrashData, setFlatTrashData] = useState([]);
     const [visitorTrashData, setVisitorTrashData] = useState([]);
-    const [deletedFlatIds, setDeletedFlatIds] = useState(new Set());
-    const [deletedVisitorIds, setDeletedVisitorIds] = useState(new Set());
 
     const triggerDataRefresh = () => {
         setRefreshKey(prevKey => prevKey + 1);
     };
+
+    const triggerUpdateCheck = useCallback(async () => {
+        const inAppUpdates = new SpInAppUpdates(false);
+
+        try {
+            SpInAppUpdates.checkNeedsUpdate({ curVersion: '0.0.8' }).then(result => {
+                if (result.shouldUpdate) {
+                    let updateOptions = {};
+                    if (Platform.OS === 'android') {
+                        updateOptions = {
+                            updateType: IAUUpdateKind.IMMEDIATE,
+                        };
+                    }
+                    inAppUpdates.startUpdate(updateOptions);
+                }
+            });
+        } catch (error) {
+            throw error;
+        }
+    }, []);
+
+    useEffect(() => {
+        if (Platform.OS === 'android') {
+            triggerUpdateCheck();
+        }
+    }, [triggerUpdateCheck]);
 
     useEffect(() => {
         const loadTrashData = async () => {
@@ -41,7 +66,6 @@ export const MyContextProvider = ({ children }) => {
         loadTrashData();
     }, [refreshKey]);
 
-    // Load flat trash data from AsyncStorage
     useEffect(() => {
         const loadFlatTrashData = async () => {
             try {
@@ -56,7 +80,6 @@ export const MyContextProvider = ({ children }) => {
         loadFlatTrashData();
     }, [refreshKey]);
 
-    // Load visitor trash data from AsyncStorage
     useEffect(() => {
         const loadVisitorTrashData = async () => {
             try {

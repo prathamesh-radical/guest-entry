@@ -11,20 +11,11 @@ import { Styles } from '../styles/visitors';
 import { formatDate, formatDateTime } from '../utils/formatData';
 import LinearGradient from 'react-native-linear-gradient';
 import AlertModal from '../ui/modal/AlertModal';
+import VisitorsSkeleton from '../skeleton/Visitors';
 
 export default function Visitors() {
     const {
-        visitorData: data,
-        refreshing,
-        onRefresh,
-        orientation,
-        selected,
-        setSelected,
-        setGradientColor,
-        appTheme,
-        moveVisitorToTrash,
-        showToast,
-        visitorTrashData,
+        visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme, moveVisitorToTrash, showToast, visitorTrashData, loader
     } = useContext(MyContext);
     const [sortColumn, setSortColumn] = useState('sno');
     const [sortDirection, setSortDirection] = useState({
@@ -71,7 +62,6 @@ export default function Visitors() {
         }));
     };
 
-    // Filter deleted visitors directly from visitorTrashData
     const getDeletedVisitorIds = () => {
         return visitorTrashData.map(item => item.originalId);
     };
@@ -278,6 +268,10 @@ export default function Visitors() {
             });
         }
     };
+
+    if (loader > 0) {
+        return <VisitorsSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

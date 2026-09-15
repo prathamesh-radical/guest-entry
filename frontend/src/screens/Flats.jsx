@@ -21,18 +21,11 @@ import FlatSortMenu from '../ui/menu/FlatSortMenu';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import AlertModal from '../ui/modal/AlertModal';
 import EditFlatModal from '../ui/modal/EditFlatModal';
+import FlatsSkeleton from '../skeleton/Flats';
 
 export default function Flat() {
   const {
-    flatData: data,
-    refreshing,
-    onRefresh,
-    orientation,
-    setGradientColor,
-    appTheme,
-    moveFlatToTrash,
-    showToast,
-    flatTrashData,
+    flatData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveFlatToTrash, showToast, flatTrashData, loader
   } = useContext(MyContext);
   const [showForm, setShowForm] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -76,7 +69,6 @@ export default function Flat() {
     }));
   };
 
-  // Filter deleted flats directly from flatTrashData
   const getDeletedFlatIds = () => {
     return flatTrashData.map(item => item.originalId);
   };
@@ -243,6 +235,10 @@ export default function Flat() {
     }
   };
 
+  if (loader > 0) {
+    return <FlatsSkeleton theme={appTheme} />;
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
@@ -360,7 +356,7 @@ export default function Flat() {
                   <View style={[
                     styles.flatCard,
                     isBulkMode && selectedIds?.has(item.id) && styles.cardSelected,
-                    {flexDirection: isBulkMode ? 'row' : 'column', alignItems: isBulkMode && 'center', gap: 10}
+                    { flexDirection: isBulkMode ? 'row' : 'column', alignItems: isBulkMode && 'center', gap: 10 }
                   ]}>
                     {isBulkMode && (
                       <View style={styles.checkboxContainer}>

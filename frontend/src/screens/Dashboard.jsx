@@ -9,11 +9,12 @@ import CustomCard, { VisitorsCard } from '../components/Card';
 import LinearGradient from 'react-native-linear-gradient';
 import { analyticsData } from '../utils/constants';
 import { AnimatedScreen } from '../components/AnimatedScreen';
+import DashboardSkeleton from '../skeleton/Dashboard';
 
 export default function Dashboard() {
     const {
         apartmentData, flatData, visitorData, refreshing, onRefresh, orientation, setSection, setGradientColor, appTheme,
-        trashData, flatTrashData, visitorTrashData
+        trashData, flatTrashData, visitorTrashData, loader
     } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
@@ -29,17 +30,14 @@ export default function Dashboard() {
         }, [])
     );
 
-    // Filter out soft-deleted apartments
     const activeApartmentData = apartmentData?.filter(apt => 
         !trashData?.some(trash => trash.originalId === apt.id)
     ) || [];
 
-    // Filter out soft-deleted flats
     const activeFlatData = flatData?.filter(flat => 
         !flatTrashData?.some(trash => trash.originalId === flat.id)
     ) || [];
 
-    // Filter out soft-deleted visitors
     const activeVisitorData = visitorData?.filter(visitor => 
         !visitorTrashData?.some(trash => trash.originalId === visitor.id)
     ) || [];
@@ -123,6 +121,10 @@ export default function Dashboard() {
     };
 
     const VisitorsAnalyticsData = analyticsData({ styles, visitorStats, logVisitorData });
+
+    if (loader > 0) {
+        return <DashboardSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

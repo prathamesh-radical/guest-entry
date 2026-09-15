@@ -11,31 +11,7 @@ import AlertModal from '../ui/modal/AlertModal';
 
 export default function TrashPage() {
     const {
-        refreshing,
-        refreshKey,
-        onRefresh,
-        orientation,
-        setGradientColor,
-        appTheme,
-        trashData,
-        restoreApartmentFromTrash,
-        permanentlyDeleteFromTrash,
-        emptyTrash,
-        flatTrashData,
-        restoreFlatFromTrash,
-        permanentlyDeleteFlatFromTrash,
-        emptyFlatTrash,
-        visitorTrashData,
-        restoreVisitorFromTrash,
-        permanentlyDeleteVisitorFromTrash,
-        emptyVisitorTrash,
-        bulkRestoreApartmentFromTrash,
-        bulkPermanentlyDeleteFromTrash,
-        bulkRestoreFlatFromTrash,
-        bulkPermanentlyDeleteFlatFromTrash,
-        bulkRestoreVisitorFromTrash,
-        bulkPermanentlyDeleteVisitorFromTrash,
-        showToast
+        refreshing, refreshKey, onRefresh, orientation, setGradientColor, appTheme, trashData, restoreApartmentFromTrash, permanentlyDeleteFromTrash, emptyTrash, flatTrashData, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, emptyFlatTrash, visitorTrashData, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, emptyVisitorTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash, showToast
     } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
@@ -66,7 +42,6 @@ export default function TrashPage() {
         }, [refreshKey])
     );
 
-    // Reset bulk selection whenever the active tab changes
     const handleTabChange = (tab) => {
         setActiveTab(tab);
         setIsBulkMode(false);

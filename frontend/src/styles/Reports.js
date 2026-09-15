@@ -348,5 +348,66 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             color: '#4ade80',
             fontWeight: '600',
         },
+        skeletonHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingVertical: 10,
+            paddingHorizontal: 8,
+        },
+        skeletonBackButton: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+        },
+        skeletonHeaderTitle: {
+            width: 180,
+            height: 22,
+            borderRadius: 5,
+            marginBottom: 4,
+        },
+        skeletonHeaderSubtitle: {
+            width: 140,
+            height: 16,
+            borderRadius: 5,
+        },
+        skeletonButtonRow: {
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            gap: 10,
+            marginBottom: 12,
+        },
+        skeletonActionButton: {
+            width: 63,
+            height: 36,
+            borderRadius: 8,
+        },
+        skeletonPeriodSelector: {
+            width: '100%',
+            height: 42,
+            borderRadius: 8,
+            marginBottom: 12,
+        },
+        skeletonMetricRow: {
+            flexDirection: 'row',
+            gap: '5%',
+            marginBottom: 15,
+        },
+        skeletonMetricCard: {
+            width: '47.9%',
+            height: 120,
+            borderRadius: 10,
+        },
+        skeletonSectionCard: {
+            width: '100%',
+            height: 230,
+            borderRadius: 12,
+            marginBottom: 16,
+        },
+        skeletonPerformanceCard: {
+            width: '100%',
+            height: 150,
+            borderRadius: 12,
+        },
     });
 };

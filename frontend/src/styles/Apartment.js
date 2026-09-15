@@ -53,6 +53,59 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             fontWeight: 'bold',
             color: colors.text,
         },
+        skeletonHeaderContainer: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingVertical: 8,
+            paddingHorizontal: 8,
+        },
+        skeletonHeaderLeft: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+        },
+        skeletonBackButton: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+        },
+        skeletonHeaderTitle: {
+            width: 190,
+            height: 22,
+            borderRadius: 5,
+        },
+        skeletonAddButton: {
+            width: 78,
+            height: 40,
+            borderRadius: 10,
+        },
+        skeletonScrollContainer: {
+            flex: 1,
+            backgroundColor: colors.background,
+            paddingHorizontal: isPortrait ? width * 0.04 : height * 0.15,
+        },
+        skeletonSearchContainer: {
+            flexDirection: 'row',
+            gap: 10,
+            marginBottom: isPortrait ? width * 0.03 : height * 0.03,
+        },
+        skeletonSearch: {
+            width: isPortrait ? '71%' : '65%',
+            height: 40,
+            borderRadius: 12,
+        },
+        skeletonDropdown: {
+            width: isPortrait ? '26%' : '30%',
+            height: 40,
+            borderRadius: 12,
+        },
+        skeletonCard: {
+            width: '100%',
+            height: isPortrait ? 108 : 120,
+            borderRadius: 16,
+        },
         btnContainer: {
             flexDirection: 'row',
             gap: 20,

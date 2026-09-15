@@ -12,9 +12,12 @@ import RNFS from 'react-native-fs';
 import Share from 'react-native-share';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import CustomCard from '../components/Card';
+import ReportsSkeleton from '../skeleton/Reports';
 
 export default function Reports() {
-    const { visitorData, refreshing, onRefresh, orientation, showToast, setGradientColor, appTheme, visitorTrashData } = useContext(MyContext);
+    const {
+        visitorData, refreshing, onRefresh, orientation, showToast, setGradientColor, appTheme, visitorTrashData, loader
+    } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
@@ -35,7 +38,6 @@ export default function Reports() {
 
     const periods = ['Today', 'This Week', 'This Month', 'This Year'];
 
-    // Filter deleted visitors
     const getDeletedVisitorIds = () => {
         return visitorTrashData.map(item => item.originalId);
     };
@@ -398,6 +400,10 @@ export default function Reports() {
             }
         }
     };
+
+    if (loader > 0) {
+        return <ReportsSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

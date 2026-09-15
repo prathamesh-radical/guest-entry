@@ -9,87 +9,76 @@ import { Styles } from '../styles/AddVisitors';
 import LinearGradient from 'react-native-linear-gradient';
 import LoadingScreen from './LoadingScreen';
 import { AnimatedScreen } from '../components/AnimatedScreen';
+import UpdateVisitorSkeleton from '../skeleton/UpdateVisitor';
 
 const PURPOSE_OPTIONS = (appTheme) => [
-  {
-    label: 'Meet',
-    value: 'Meet',
-    icon: () => <Icon source="account-group" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Delivery',
-    value: 'Delivery',
-    icon: () => <Icon source="package-variant" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Servant',
-    value: 'Servant',
-    icon: () => <Icon source="account-wrench" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Other',
-    value: 'Other',
-    icon: () => <Icon source="dots-horizontal" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
+    {
+        label: 'Meet',
+        value: 'Meet',
+        icon: () => <Icon source="account-group" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Delivery',
+        value: 'Delivery',
+        icon: () => <Icon source="package-variant" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Servant',
+        value: 'Servant',
+        icon: () => <Icon source="account-wrench" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Other',
+        value: 'Other',
+        icon: () => <Icon source="dots-horizontal" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
 ];
 
 const VEHICLE_OPTIONS = (appTheme) => [
-  {
-    label: 'Walking',
-    value: 'Walking',
-    icon: () => <Icon source="walk" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Cycle',
-    value: 'Cycle',
-    icon: () => <Icon source="bike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Bike',
-    value: 'Bike',
-    icon: () => <Icon source="motorbike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
-  {
-    label: 'Car',
-    value: 'Car',
-    icon: () => <Icon source="car" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
-  },
+    {
+        label: 'Walking',
+        value: 'Walking',
+        icon: () => <Icon source="walk" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Cycle',
+        value: 'Cycle',
+        icon: () => <Icon source="bike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Bike',
+        value: 'Bike',
+        icon: () => <Icon source="motorbike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
+    {
+        label: 'Car',
+        value: 'Car',
+        icon: () => <Icon source="car" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
+    },
 ];
 
 function SectionHeader({ styles, color, title, topMargin }) {
-  return (
-    <View
-      style={[
-        styles.sectionHeader,
-        topMargin && styles.sectionHeaderTopMargin,
-      ]}>
-      <View style={[styles.sectionDot, { backgroundColor: color }]} />
-      <Text style={styles.sectionTitle}>{title}</Text>
-    </View>
-  );
+    return (
+        <View
+            style={[
+                styles.sectionHeader,
+                topMargin && styles.sectionHeaderTopMargin,
+            ]}>
+            <View style={[styles.sectionDot, { backgroundColor: color }]} />
+            <Text style={styles.sectionTitle}>{title}</Text>
+        </View>
+    );
 }
 
 export default function UpdateVisitor() {
     const {
-        updateVisitorFormData: formData, 
-        apartmentData, 
-        flatData, 
-        handleChange, 
-        dropdownValues, 
-        setDropdownValues, 
-        loading, 
-        refreshing, 
-        onRefresh, 
-        setUpdateVisitorFormData, 
-        orientation, 
-        setGradientColor, 
-        appTheme
+        updateVisitorFormData: formData, apartmentData, flatData, handleChange, dropdownValues, setDropdownValues, loading, refreshing, onRefresh, setUpdateVisitorFormData, orientation, setGradientColor, appTheme, loader
     } = useContext(MyContext);
-    
+
     const { Wrapper, handleUpdateVisitor } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
-    
+
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
     const styles = Styles({ width, height, isPortrait, theme: appTheme });
@@ -105,21 +94,21 @@ export default function UpdateVisitor() {
         };
     }, []);
 
-    const [open, setOpen] = useState({ 
-        vehicle_type: false, 
+    const [open, setOpen] = useState({
+        vehicle_type: false,
         purpose: false,
-        apartment: false, 
-        floor: false, 
-        flat: false 
+        apartment: false,
+        floor: false,
+        flat: false
     });
 
     const [items, setItems] = useState({
         vehicle_type: vehicleOptions,
         purpose: purposeOptions,
         apartment: apartmentData.map((item) => ({
-            label: item.apartment_name, 
-            value: item.apartment_name, 
-            key: item.id.toString(), 
+            label: item.apartment_name,
+            value: item.apartment_name,
+            key: item.id.toString(),
             icon: () => <Icon source="office-building-outline" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />
         })),
         floor: [],
@@ -128,13 +117,13 @@ export default function UpdateVisitor() {
 
     const [errors, setErrors] = useState({});
     const selectedData = route.params.item;
-    
+
     const filterPerson = flatData.find((item) => (
         item.apartment_name === (selectedData?.apartment_name || dropdownValues.apartment) &&
         String(item.floor_no) === String(selectedData?.floor_no || dropdownValues.floor) &&
         String(item.flat_no) === String(selectedData?.flat_no || dropdownValues.flat)
     ));
-    
+
     const personName = selectedData?.person_to_meet || (filterPerson ? `${filterPerson.first_name || ''} ${filterPerson.last_name || ''}`.trim() : '');
     const displayApartment = dropdownValues.apartment ?? selectedData?.apartment_name ?? null;
     const displayFloor = dropdownValues.floor ?? selectedData?.floor_no ?? null;
@@ -303,6 +292,7 @@ export default function UpdateVisitor() {
     };
 
     if (loading) return <LoadingScreen />;
+    if (loader > 0) return <UpdateVisitorSkeleton theme={appTheme} />;
 
     return (
         <View style={styles.container}>

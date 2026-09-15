@@ -225,5 +225,84 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             borderWidth: 1,
             borderColor: colors.border
         },
+
+        // Skeleton Styles
+
+        skeletonBase: {
+            backgroundColor: theme === 'Light' ? '#e8e8e8' : '#252d35',
+        },
+        skeletonScrollContainer: {
+            flex: 1,
+            width: '100%',
+            paddingVertical: isPortrait ? '3%' : '2%',
+            paddingHorizontal: isPortrait ? '3%' : '3%',
+        },
+        skeletonHeader: {
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 8,
+        },
+        skeletonIcon: {
+            width: 20,
+            height: 20,
+            borderRadius: 4,
+        },
+        skeletonHeaderText: {
+            width: '58%',
+            height: 20,
+            borderRadius: 5,
+        },
+        skeletonHeading: {
+            width: '70%',
+            height: 16,
+            borderRadius: 5,
+            alignSelf: 'center',
+            marginTop: 8,
+            marginBottom: 15,
+        },
+        skeletonCard: {
+            width: isPortrait ? '47.9%' : '46%',
+            height: 120,
+            borderRadius: 10,
+        },
+        skeletonSectionHeading: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            marginBottom: 10,
+            marginTop: 250,
+        },
+        skeletonSectionIcon: {
+            width: 20,
+            height: 20,
+            borderRadius: 4,
+        },
+        skeletonSectionText: {
+            width: 120,
+            height: 18,
+            borderRadius: 5,
+        },
+        skeletonDivider: {
+            flex: 1,
+            height: 2,
+            borderRadius: 2,
+        },
+        skeletonAnalyticsCard: {
+            width: '100%',
+            height: 82,
+            borderRadius: 10,
+        },
+        skeletonRegisterButton: {
+            width: isPortrait ? '100%' : '90%',
+            height: 52,
+            borderRadius: 10,
+            alignSelf: 'center',
+        },
+        skeletonActionButton: {
+            width: '48%',
+            height: 52,
+            borderRadius: 10,
+        },
     });
 };

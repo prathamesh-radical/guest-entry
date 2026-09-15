@@ -274,6 +274,74 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             backgroundColor: colors.inputBackground,
             paddingHorizontal: 15,
         },
+        skeletonHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingVertical: 10,
+        },
+        skeletonBackButton: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+        },
+        skeletonHeaderTitle: {
+            width: 140,
+            height: 22,
+            borderRadius: 5,
+            marginBottom: 4,
+        },
+        skeletonHeaderSubtitle: {
+            width: 120,
+            height: 16,
+            borderRadius: 5,
+        },
+        skeletonProfileCard: {
+            width: '100%',
+            height: 180,
+            borderRadius: 10,
+            marginBottom: 12,
+        },
+        skeletonSectionContainer: {
+            width: '100%',
+            height: 240,
+            borderRadius: 10,
+            marginBottom: 16,
+        },
+        skeletonStatRow: {
+            flexDirection: 'row',
+            gap: 12,
+            marginTop: 12,
+        },
+        skeletonStatCard: {
+            flex: 1,
+            height: 130,
+            borderRadius: 16,
+        },
+        skeletonFieldRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            gap: 10,
+            marginBottom: 10,
+        },
+        skeletonField: {
+            flex: 1,
+            height: 52,
+            borderRadius: 10,
+        },
+        skeletonInput: {
+            width: '100%',
+            height: 52,
+            borderRadius: 10,
+            marginTop: 8,
+        },
+        skeletonDivider: {
+            width: '100%',
+            height: 16,
+            borderRadius: 6,
+            marginTop: 12,
+            marginBottom: 8,
+        },
 
         // Info Card
         infoCard: {

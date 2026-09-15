@@ -10,9 +10,12 @@ import { formatDate, formatDateTime } from '../utils/formatData';
 import { Styles } from '../styles/VisitorsDetails';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import LinearGradient from 'react-native-linear-gradient';
+import VisitorsSkeleton from '../skeleton/Visitors';
 
 export default function VisitorsDetails() {
-    const { visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme } = useContext(MyContext);
+    const {
+        visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme, loader
+    } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const route = useRoute();
     const navigation = useNavigation();
@@ -154,6 +157,10 @@ export default function VisitorsDetails() {
             [columnKey]: prev[columnKey] === 'ascending' ? 'descending' : 'ascending',
         }));
     };
+
+    if (loader > 0) {
+        return <VisitorsSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

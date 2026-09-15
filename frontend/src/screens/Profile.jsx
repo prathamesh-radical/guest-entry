@@ -7,10 +7,11 @@ import { MyContext } from '../context/ContextProvider';
 import { ActivityIndicator, Avatar, Button, Divider, Icon, IconButton } from 'react-native-paper';
 import { Styles } from '../styles/Profile';
 import LinearGradient from 'react-native-linear-gradient';
+import ProfileSkeleton from '../skeleton/Profile';
 
 export default function ProfileScreen() {
     const {
-        loading, userData, refreshKey, refreshing, onRefresh, visitorData, orientation, setGradientColor, userDataToUpdate, handleChange, appTheme
+        loading, loader, userData, refreshKey, refreshing, onRefresh, visitorData, orientation, setGradientColor, userDataToUpdate, handleChange, appTheme
     } = useContext(MyContext);
     const { Wrapper, handleUpdateUserData } = useFunctions();
 
@@ -32,7 +33,6 @@ export default function ProfileScreen() {
         daysActive = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     }
 
-    // Calculate visitors for current month
     const thisMonthVisitors = useMemo(() => {
         const today = new Date();
         const currentMonth = today.getMonth();
@@ -66,6 +66,10 @@ export default function ProfileScreen() {
             setIsEditing(true);
         }
     };
+
+    if (loading || loader > 0) {
+        return <ProfileSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

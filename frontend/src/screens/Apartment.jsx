@@ -11,9 +11,12 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import AlertModal from '../ui/modal/AlertModal';
 import EditApartmentModal from '../ui/modal/EditApartmentModal';
+import ApartmentSkeleton from '../skeleton/Apartment';
 
 export default function Apartment() {
-    const { apartmentData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveApartmentToTrash, showToast, trashData } = useContext(MyContext);
+    const {
+        apartmentData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveApartmentToTrash, showToast, trashData, loader
+    } = useContext(MyContext);
     const { Wrapper } = useFunctions();
     const [searchQuery, setSearchQuery] = useState('');
     const [showForm, setShowForm] = useState(false);
@@ -176,6 +179,10 @@ export default function Apartment() {
             });
         }
     };
+
+    if (loader > 0) {
+        return <ApartmentSkeleton theme={appTheme} />;
+    }
 
     return (
         <View style={styles.container}>

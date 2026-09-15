@@ -57,6 +57,61 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             fontWeight: 'bold',
             color: colors.text,
         },
+        skeletonHeaderContainer: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingVertical: 8,
+            paddingHorizontal: 8,
+        },
+        skeletonHeaderLeft: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+        },
+        skeletonBackButton: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+        },
+        skeletonHeaderTitle: {
+            width: 150,
+            height: 22,
+            borderRadius: 5,
+        },
+        skeletonAddButton: {
+            width: 78,
+            height: 40,
+            borderRadius: 10,
+        },
+        skeletonScrollContent: {
+            flex: 1,
+            paddingBottom: 20,
+            paddingTop: 0,
+            paddingHorizontal: isPortrait ? '3%' : '8%',
+        },
+        skeletonSearchContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginVertical: 10,
+            gap: 10,
+        },
+        skeletonSearch: {
+            flex: 1,
+            height: 40,
+            borderRadius: 8,
+        },
+        skeletonSortButton: {
+            width: 44,
+            height: 40,
+            borderRadius: 8,
+        },
+        skeletonFlatCard: {
+            width: '100%',
+            height: isPortrait ? 178 : 190,
+            borderRadius: 12,
+        },
         btnContainer: {
             flexDirection: 'row',
             gap: 20,
@@ -146,7 +201,7 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
 
         // Grid Item
         gridItem: {
-            marginBottom: 12,
+            marginBottom: 0,
         },
 
         // Flat Card
