@@ -15,7 +15,7 @@ export default function AppBar({ title, backAction }) {
     const theme = useTheme();
     const styles = Styles(theme);
     
-    const displayStyle = (title === "Signup" || title === "Login") ? "none" : "flex";
+    const displayStyle = ["Signup", "Login", "ForgotPassword"].includes(title) ? "none" : "flex";
 
     return (
         <>

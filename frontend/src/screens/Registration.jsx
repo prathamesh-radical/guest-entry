@@ -3,7 +3,7 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import React, {useCallback, useContext, useState} from 'react';
+import React, { useCallback, useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -18,10 +18,10 @@ import {
   Platform,
 } from 'react-native';
 import useFunctions from '../hooks/useFunctions';
-import {Styles} from '../styles/Registration';
-import {AnimatedScreen} from '../components/AnimatedScreen';
-import {ActivityIndicator, Button, Icon} from 'react-native-paper';
-import {MyContext} from '../context/ContextProvider';
+import { Styles } from '../styles/Registration';
+import { AnimatedScreen } from '../components/AnimatedScreen';
+import { ActivityIndicator, Button, Icon } from 'react-native-paper';
+import { MyContext } from '../context/ContextProvider';
 import LinearGradient from 'react-native-linear-gradient';
 import EmailInput, {
   ConfirmPasswordInput,
@@ -30,7 +30,8 @@ import EmailInput, {
   PasswordInput,
 } from '../ui/InputFields';
 import LoadingScreen from './LoadingScreen';
-import {countryData} from '../data/countryData';
+import { countryData } from '../data/countryData';
+import { BACKEND_URL } from '../utils/constants';
 
 export default function Registration() {
   const {
@@ -41,6 +42,7 @@ export default function Registration() {
     onRefresh,
     orientation,
     setGradientColor,
+    showToast,
   } = useContext(MyContext);
 
   const [selectedCountry, setSelectedCountry] = useState(
@@ -48,13 +50,134 @@ export default function Registration() {
   );
   const [pickerVisible, setPickerVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSentTo, setOtpSentTo] = useState('');
+  const [verifiedEmail, setVerifiedEmail] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
 
-  const {Wrapper, handleUserRegister} = useFunctions();
+  const { Wrapper, handleUserRegister } = useFunctions();
   const navigation = useNavigation();
   const route = useRoute();
-  const {height, width} = Dimensions.get('window');
+  const { height, width } = Dimensions.get('window');
   const isPortrait = orientation === 'portrait';
-  const styles = Styles({width, height, isPortrait});
+  const styles = Styles({ width, height, isPortrait });
+  const normalizedEmail = (formData.email || '').trim().toLowerCase();
+  const isEmailVerified =
+    Boolean(normalizedEmail) && verifiedEmail === normalizedEmail;
+  const isOtpSent = Boolean(normalizedEmail) && otpSentTo === normalizedEmail;
+
+  const handleEmailChange = text => {
+    handleChange('email')(text);
+    setOtp('');
+    setOtpSentTo('');
+    setVerifiedEmail('');
+  };
+
+  const requestEmailOtp = async () => {
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(normalizedEmail)) {
+      showToast({
+        type: 'error',
+        title: 'Invalid email',
+        message: 'Please enter a valid email address.',
+      });
+      return;
+    }
+
+    setSendingOtp(true);
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/auth/send-registration-otp`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: normalizedEmail,
+            first_name: formData.first_name,
+          }),
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not send verification code.');
+      }
+
+      setOtp('');
+      setOtpSentTo(normalizedEmail);
+      setVerifiedEmail('');
+      showToast({
+        type: 'success',
+        title: 'Code sent',
+        message: data.message,
+      });
+    } catch (error) {
+      console.log("error", error);
+      showToast({
+        type: 'error',
+        title: 'Could not send code',
+        message: error.message,
+      });
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const verifyEmailOtp = async () => {
+    if (!/^\d{6}$/.test(otp.trim())) {
+      showToast({
+        type: 'error',
+        title: 'Invalid code',
+        message: 'Enter the 6-digit code sent to your email.',
+      });
+      return;
+    }
+
+    setVerifyingOtp(true);
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/auth/verify-registration-otp`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedEmail, otp: otp.trim() }),
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not verify email.');
+      }
+
+      setVerifiedEmail(normalizedEmail);
+      setOtp('');
+      showToast({
+        type: 'success',
+        title: 'Email verified',
+        message: data.message,
+      });
+    } catch (error) {
+      showToast({
+        type: 'error',
+        title: 'Verification failed',
+        message: error.message,
+      });
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const handleRegistrationSubmit = event => {
+    if (!isEmailVerified) {
+      showToast({
+        type: 'error',
+        title: 'Email verification required',
+        message:
+          'Verify your email address using the OTP before creating your account.',
+      });
+      return;
+    }
+
+    handleUserRegister(event);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -90,8 +213,8 @@ export default function Registration() {
     <LinearGradient
       colors={['#E53B35', '#F7A526']}
       style={styles.container}
-      start={{x: 0, y: 0}}
-      end={{x: 1, y: 1}}>
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}>
       <AnimatedScreen style={styles.container}>
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
@@ -115,7 +238,7 @@ export default function Registration() {
               <View style={styles.nameFieldContainer}>
                 <Text style={styles.label}>First Name *</Text>
                 <NameInput
-                  styles={styles.inputField}
+                  styles={[styles.inputField, { marginBottom: 10 }]}
                   value={formData.first_name}
                   placeholder="John"
                   onChangeText={text => handleChange('first_name')(text)}
@@ -124,12 +247,76 @@ export default function Registration() {
               <View style={styles.nameFieldContainer}>
                 <Text style={styles.label}>Last Name *</Text>
                 <NameInput
-                  styles={styles.inputField}
+                  styles={[styles.inputField, { marginBottom: 10 }]}
                   value={formData.last_name}
                   placeholder="Doe"
                   onChangeText={text => handleChange('last_name')(text)}
                 />
               </View>
+            </View>
+
+            {/* Email */}
+            <Text style={styles.label}>Email Address *</Text>
+            <View style={styles.emailRow}>
+              <EmailInput
+                placeholder="john@example.com"
+                styles={[styles.inputField, styles.emailInput]}
+                contentStyles={styles.inputFieldContent}
+                value={formData.email}
+                onChangeText={handleEmailChange}
+              />
+              {isEmailVerified && (
+                <View style={styles.verifyIcon}>
+                  <Icon source="check-circle-outline" size={20} color="#00C850" />
+                </View>
+              )}
+              {formData.email && !isEmailVerified && (
+                <Button
+                  mode="contained"
+                  compact
+                  style={styles.verifyButton}
+                  labelStyle={styles.verifyButtonLabel}
+                  onPress={requestEmailOtp}
+                  loading={sendingOtp}
+                  disabled={sendingOtp || verifyingOtp}>
+                  {isOtpSent ? 'Resend' : 'Verify'}
+                </Button>
+              )}
+            </View>
+            {isOtpSent && !isEmailVerified && (
+              <View style={styles.otpRow}>
+                <TextInput
+                  style={[styles.inputField, styles.otpInput]}
+                  placeholder="Enter 6-digit OTP"
+                  placeholderTextColor="#A89B94"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={otp}
+                  onChangeText={setOtp}
+                />
+                <Button
+                  mode="contained"
+                  compact
+                  style={styles.verifyButton}
+                  labelStyle={styles.verifyButtonLabel}
+                  onPress={verifyEmailOtp}
+                  loading={verifyingOtp}
+                  disabled={verifyingOtp || sendingOtp}>
+                  Confirm
+                </Button>
+              </View>
+            )}
+
+            {/* Phone Number */}
+            <Text style={styles.label}>Phone Number *</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <NumberInput
+                placeholder="1234567890"
+                styles={[styles.inputField, { flex: 1, marginLeft: 0 }]}
+                contentStyles={styles.inputFieldContent}
+                value={formData.phone_no}
+                onChangeText={text => handleChange('phone_no')(text)}
+              />
             </View>
 
             {/* Country Picker */}
@@ -210,7 +397,7 @@ export default function Registration() {
                       keyExtractor={item => item}
                       keyboardShouldPersistTaps="handled"
                       showsVerticalScrollIndicator={false}
-                      renderItem={({item}) => {
+                      renderItem={({ item }) => {
                         const isSelected = item === selectedCountry;
                         return (
                           <TouchableOpacity
@@ -242,30 +429,8 @@ export default function Registration() {
               </KeyboardAvoidingView>
             </Modal>
 
-            {/* Phone Number */}
-            <Text style={[styles.label, {marginTop: 10}]}>Phone Number *</Text>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <NumberInput
-                placeholder="1234567890"
-                styles={[styles.inputField, {flex: 1, marginLeft: 0}]}
-                contentStyles={styles.inputFieldContent}
-                value={formData.phone_no}
-                onChangeText={text => handleChange('phone_no')(text)}
-              />
-            </View>
-
-            {/* Email */}
-            <Text style={[styles.label, {marginTop: 10}]}>Email Address *</Text>
-            <EmailInput
-              placeholder="john@example.com"
-              styles={styles.inputField}
-              contentStyles={styles.inputFieldContent}
-              value={formData.email}
-              onChangeText={text => handleChange('email')(text)}
-            />
-
             {/* Password */}
-            <Text style={[styles.label, {marginTop: 10}]}>
+            <Text style={[styles.label, { marginTop: 0 }]}>
               Create Password *
             </Text>
             <PasswordInput
@@ -276,7 +441,7 @@ export default function Registration() {
             />
 
             {/* Confirm Password */}
-            <Text style={[styles.label, {marginTop: 10}]}>
+            <Text style={[styles.label, { marginTop: 0 }]}>
               Confirm Password *
             </Text>
             <ConfirmPasswordInput
@@ -292,10 +457,10 @@ export default function Registration() {
               mode="contained-tonal"
               style={styles.button}
               labelStyle={styles.buttonLabelStyle}
-              onPress={event => handleUserRegister(event)}
+              onPress={handleRegistrationSubmit}
             />
             <Text style={styles.text}>
-              Already have an account?{' '}
+              Already have an account?{'  '}
               <Text
                 style={styles.linkText}
                 onPress={() => navigation.navigate('Login')}>

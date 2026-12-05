@@ -77,7 +77,7 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
         profileCard: {
             backgroundColor: colors.cardBackground,
             borderRadius: 10,
-            padding: 30,
+            padding: 16,
             alignItems: 'center',
             marginBottom: 10,
             borderWidth: 1,
@@ -97,7 +97,6 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             shadowOpacity: 0.3,
             shadowRadius: 8,
             elevation: 10,
-            marginBottom: 16,
         },
         avatarLabel: {
             fontSize: 40,
@@ -243,6 +242,7 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
         },
         inputFieldWrapper: {
             flexDirection: 'row',
+            justifyContent: 'space-between',
             alignItems: 'center',
             backgroundColor: colors.inputBackground,
             borderWidth: 1,
@@ -252,7 +252,8 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             marginTop: 5,
         },
         inputBgColor: colors.inputBackground,
-        inputTextColor: colors.text,
+        inputTextColor: colors.label,
+        inputEditingTextColor: colors.text,
         placeholderColor: colors.placeholderText,
         inputIcon: {
             marginRight: 10,

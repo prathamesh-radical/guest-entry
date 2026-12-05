@@ -87,8 +87,8 @@ android {
         applicationId "com.peccular.entrybook"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "1.6"
+        versionCode 9
+        versionName "1.8"
     }
     signingConfigs {
         debug {
@@ -128,7 +128,6 @@ dependencies {
     implementation project(':react-native-loader-kit')
     implementation project(':react-native-linear-gradient')
     implementation project(':react-native-fs')
-    implementation project(':react-native-lottie-splash-screen')
     
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

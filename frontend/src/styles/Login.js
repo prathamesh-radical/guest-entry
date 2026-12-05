@@ -72,19 +72,17 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             fontSize: 30,
             fontWeight: "bold",
             color: colors.text,
-            marginTop: 10,
         },
         subHead: {
             color: colors.subText,
-            marginTop: 10,
-            marginBottom: 20,
+            marginBottom: 10,
             fontSize: 17,
         },
         formContainer: {
             justifyContent: "center",
             backgroundColor: colors.formBackground,
-            width: isPortrait ? "90%" : "70%",
-            padding: 20,
+            width: isPortrait ? "95%" : "70%",
+            padding: 16,
             borderRadius: 15,
             elevation: 10,
             borderWidth: 1,
@@ -99,7 +97,7 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
         },
         inputField: {
             width: "100%",
-            height: 50,
+            height: 45,
             borderWidth: 1,
             borderColor: colors.inputBorder,
             borderRadius: 10,
@@ -111,6 +109,17 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
         inputFieldContent: {
             color: colors.text,
         },
+        forgotPasswordContainer: {
+            alignItems: "flex-end",
+        },
+        forgotPasswordButton: {
+            marginVertical: 0,
+        },
+        forgotPasswordLabel: {
+            color: colors.linkText,
+            fontSize: 14,
+            fontWeight: "bold",
+        },
         button: {
             justifyContent: 'center',
             alignContent: 'center',
@@ -119,7 +128,6 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             borderRadius: 5,
             backgroundColor: colors.buttonBg,
             marginVertical: 8,
-            paddingVertical: 3,
             width: "100%",
         },
         buttonLabelStyle: {

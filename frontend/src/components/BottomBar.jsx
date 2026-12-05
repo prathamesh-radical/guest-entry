@@ -17,7 +17,7 @@ export default function BottomBar({ title }) {
 
   const styles = Styles(appTheme);
   const displayStyle =
-    title === 'Signup' || title === 'Login' ? 'none' : 'flex';
+    ['Signup', 'Login', 'ForgotPassword'].includes(title) ? 'none' : 'flex';
   const BOTTOM_APPBAR_HEIGHT = 70;
 
   return (

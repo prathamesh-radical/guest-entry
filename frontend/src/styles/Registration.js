@@ -9,7 +9,7 @@ export const Styles = ({width, height, isPortrait}) =>
       flexGrow: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      paddingVertical: !isPortrait ? height * 0.08 : 30,
+      paddingVertical: 10,
     },
     iconContainer: {
       backgroundColor: '#472923',
@@ -27,19 +27,17 @@ export const Styles = ({width, height, isPortrait}) =>
       fontSize: 25,
       fontWeight: 'bold',
       color: '#FFFFFF',
-      marginTop: 10,
     },
     subHead: {
       color: '#FBDED8',
-      marginTop: 10,
-      marginBottom: 20,
+      marginBottom: 10,
       fontSize: 17,
     },
     formContainer: {
       justifyContent: 'center',
       backgroundColor: '#4A3820',
-      width: isPortrait ? '90%' : '70%',
-      padding: 20,
+      width: isPortrait ? '95%' : '70%',
+      padding: 16,
       borderRadius: 15,
       elevation: 10,
       borderWidth: 2,
@@ -63,7 +61,6 @@ export const Styles = ({width, height, isPortrait}) =>
       justifyContent: 'center',
       alignContent: 'center',
       width: '48%',
-      marginBottom: 10,
     },
     inputField: {
       width: '100%',
@@ -80,6 +77,46 @@ export const Styles = ({width, height, isPortrait}) =>
     inputFieldContent: {
       color: '#fff',
       fontSize: 15,
+    },
+    emailRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    emailInput: {
+      flex: 1,
+      minWidth: 0,
+    },
+    verifyIcon: {
+      position: 'absolute',
+      right: 10,
+      top: 17,
+    },
+    verifyButton: {
+      backgroundColor: '#7F6F65',
+      marginTop: 4,
+      marginBottom: 8,
+      borderRadius: 8,
+    },
+    verifyButtonLabel: {
+      color: '#fff',
+      fontSize: 13,
+    },
+    verifiedText: {
+      color: '#66D98A',
+      fontSize: 13,
+      fontWeight: 'bold',
+      marginHorizontal: 6,
+    },
+    otpRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    otpInput: {
+      flex: 1,
+      minWidth: 0,
+      paddingHorizontal: 12,
     },
 
     countryPickerButton: {
@@ -203,7 +240,6 @@ export const Styles = ({width, height, isPortrait}) =>
       borderRadius: 5,
       backgroundColor: '#7F6F65',
       marginVertical: 8,
-      paddingVertical: 3,
       width: '100%',
     },
     buttonLabelStyle: {

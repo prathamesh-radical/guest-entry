@@ -2,7 +2,7 @@ import { formatDate, formatTime } from "./formatData";
 
 export const BACKEND_URL = "https://www.guest-entry-backend.syolosoft.com";
 
-// export const BACKEND_URL="http://192.168.1.90:3000";
+// export const BACKEND_URL="http://192.168.1.23:3000";
 
 export const CustomerDataFields = (index, item) => {
     const tableData = {

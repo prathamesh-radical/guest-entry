@@ -43,7 +43,7 @@ export default function LoadingScreen() {
                 </View>
                 <Text style={styles.text1}>Security Hub</Text>
                 <Text style={styles.text2}>Real-time visitor monitoring & control</Text>
-                <Text style={styles.text3}>Version 1.0.0</Text>
+                <Text style={styles.text3}>Version 1.6.0</Text>
                 <LoaderKit style={styles.loader} name="BallPulseSync" color="#00bcd4" />
             </AnimatedScreen>
         </LinearGradient>

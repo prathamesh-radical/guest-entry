@@ -52,13 +52,24 @@ export default function Login() {
                         value={formData.email}
                         onChangeText={(text) => handleChange("email")(text)}
                     />
-                    <Text style={[styles.label, { marginTop: 10 }]}>Password</Text>
+                    <Text style={styles.label}>Password</Text>
                     <PasswordInput
                         styles={styles.inputField}
                         contentStyles={styles.inputFieldContent}
                         value={formData.password}
                         onChangeText={(text) => handleChange("password")(text)}
                     />
+                    <View style={styles.forgotPasswordContainer}>
+                        <Button
+                            mode="text"
+                            compact
+                            style={styles.forgotPasswordButton}
+                            labelStyle={styles.forgotPasswordLabel}
+                            onPress={() => navigation.navigate('ForgotPassword', { email: formData.email })}
+                        >
+                            Forgot Password ?
+                        </Button>
+                    </View>
                     <Button
                         children="Sign in Securely"
                         icon="shield-outline"
@@ -68,7 +79,7 @@ export default function Login() {
                         onPress={(event) => handleLogin(event)}
                     />
                     <Text style={styles.text}>
-                        Don't have an account?{' '}
+                        Don't have an account?{'  '}
                         <Text style={styles.linkText} onPress={() => navigation.navigate('Signup')}>
                             Create Account
                         </Text>

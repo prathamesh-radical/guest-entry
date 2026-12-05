@@ -1,18 +1,33 @@
 package com.peccular.entrybook
 
 import android.os.Bundle
+import android.graphics.Color
+import android.os.Build
+import android.view.View
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
-import org.devio.rn.splashscreen.SplashScreen
 
 class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
-        SplashScreen.show(this, R.id.lottie)
-        super.onCreate(savedInstanceState)
+    super.onCreate(savedInstanceState)
+
+    window.statusBarColor = Color.TRANSPARENT
+    window.navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      window.isNavigationBarContrastEnforced = false
     }
+
+    @Suppress("DEPRECATION")
+    window.decorView.systemUiVisibility = (
+      View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+      )
+    EntrySplashController.show(this)
+  }
     
   override fun getMainComponentName(): String = "visitq"
 

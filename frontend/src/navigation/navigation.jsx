@@ -7,6 +7,7 @@ import { screenAnimationOptions } from './screenAnimations';
 import Dashboard from "../screens/Dashboard";
 import Registration from "../screens/Registration";
 import Login from "../screens/Login";
+import ForgotPassword from "../screens/ForgotPassword";
 import { ProtectedRoute } from "./ProtectedRoutes";
 import { jwtDecode } from 'jwt-decode';
 import AddVisitors from "../screens/AddVisitors";
@@ -69,6 +70,7 @@ export default function Navigation() {
         >
             <Stack.Screen name="Signup" component={Registration} />
             <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
             <Stack.Screen name="Security Hub">{() => <ProtectedRoute><Dashboard /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="New Entry">{() => <ProtectedRoute><AddVisitors /></ProtectedRoute>}</Stack.Screen>
             <Stack.Screen name="Update Entry">{() => <ProtectedRoute><UpdateVisitor /></ProtectedRoute>}</Stack.Screen>

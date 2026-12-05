@@ -614,15 +614,16 @@ export default function useFunctions() {
           title: 'Oops!',
           message: data.message,
         });
+        return false;
       } else {
         showToast({
           type: 'success',
           title: 'Good!',
           message: data.message,
         });
-        navigation.navigate('Settings');
         handleSetNull();
         triggerDataRefresh();
+        return true;
       }
     } catch (error) {
       showToast({
@@ -630,6 +631,7 @@ export default function useFunctions() {
         title: 'Oops!',
         message: error.message,
       });
+      return false;
     } finally {
       setLoading(false);
     }
