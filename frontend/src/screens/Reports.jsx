@@ -13,8 +13,11 @@ import Share from 'react-native-share';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import CustomCard from '../components/Card';
 import ReportsSkeleton from '../skeleton/Reports';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Reports() {
+  const t = useTranslation();
     const {
         visitorData, refreshing, onRefresh, orientation, showToast, setGradientColor, appTheme, visitorTrashData, loader
     } = useContext(MyContext);
@@ -182,7 +185,7 @@ export default function Reports() {
         Object.entries(vehicles).forEach(([type, count]) => {
             if (count > maxCount) {
                 maxCount = count;
-                mostPopular = `${type} (${count} visitor${count !== 1 ? 's' : ''})`;
+                mostPopular = t('{type} ({count} visitor(s))', { type, count });
             }
         });
 
@@ -207,9 +210,12 @@ export default function Reports() {
         const minutes = Math.round(avgMinutes % 60);
 
         if (hours > 0) {
-            return minutes > 0 ? `${hours}.${Math.round(minutes / 6)} hours` : `${hours} hours`;
+            return minutes > 0
+                ? t('{hours}.{tenths} hours', { hours, tenths: Math.round(minutes / 6) })
+                : t('{hours} hours', { hours });
         }
-        return `${minutes} mins`;
+
+        return t('{minutes} mins', { minutes });
     }, [getFilteredData]);
 
     const busiestDay = useMemo(() => {
@@ -246,18 +252,18 @@ export default function Reports() {
     }, [getFilteredData]);
 
     const getEfficiencyLabel = (score) => {
-        if (score >= 90) return 'Excellent';
-        if (score >= 75) return 'Good';
-        if (score >= 60) return 'Average';
-        return 'Needs Improvement';
+        if (score >= 90) return t('Excellent');
+        if (score >= 75) return t('Good');
+        if (score >= 60) return t('Average');
+        return t('Needs Improvement');
     };
 
     const downloadExcel = async () => {
         if (!getFilteredData.length) {
             showToast({
                 type: 'info',
-                title: 'No Data',
-                message: `No visitor data found for ${selectedPeriod.toLowerCase()}.`,
+                title: t("No Data"),
+                message: t('No visitor data found for {period}.', { period: t(selectedPeriod).toLowerCase() }),
             });
             return;
         }
@@ -269,27 +275,27 @@ export default function Reports() {
             const reportTime = new Date().toLocaleTimeString('en-GB');
 
             const wsData = [
-                ['VISITOR ANALYTICS REPORT'],
-                [`Period: ${selectedPeriod}`],
-                [`Generated: ${reportDate} ${reportTime}`],
+                [t('VISITOR ANALYTICS REPORT')],
+                [t('Period: {period}', { period: t(selectedPeriod) })],
+                [t('Generated: {date} {time}', { date: reportDate, time: reportTime })],
                 [],
-                ['SUMMARY METRICS'],
-                ['Total Visitors', metrics.totalVisitors],
-                ['Active Now', metrics.activeNow],
-                ['Departed', metrics.departed],
-                ['Change %', `${metrics.changePercent > 0 ? '+' : ''}${metrics.changePercent}%`],
-                ['Peak Hour', formatPeakHour(peakHour.hour)],
-                ['Avg Stay Duration', avgStayDuration],
-                ['Busiest Day', busiestDay],
-                ['Check-in Efficiency', `${checkInEfficiency}%`],
+                [t('SUMMARY METRICS')],
+                [t('Total Visitors'), metrics.totalVisitors],
+                [t('Active Now'), metrics.activeNow],
+                [t('Departed'), metrics.departed],
+                [t('Change %'), `${metrics.changePercent > 0 ? '+' : ''}${metrics.changePercent}%`],
+                [t('Peak Hour'), formatPeakHour(peakHour.hour)],
+                [t('Avg Stay Duration'), avgStayDuration],
+                [t('Busiest Day'), busiestDay],
+                [t('Check-in Efficiency'), `${checkInEfficiency}%`],
                 [],
-                ['VEHICLE ANALYSIS'],
-                ['Cars', vehicleAnalysis.car],
-                ['Bikes', vehicleAnalysis.bike],
-                ['Most Popular', vehicleAnalysis.mostPopular],
+                [t('VEHICLE ANALYSIS')],
+                [t('Cars'), vehicleAnalysis.car],
+                [t('Bikes'), vehicleAnalysis.bike],
+                [t('Most Popular'), vehicleAnalysis.mostPopular],
                 [],
-                ['VISITOR DETAILS'],
-                ['Date & Time', 'Name', 'Phone', 'Vehicle Type', 'Vehicle Number', 'Check-in'],
+                [t('VISITOR DETAILS')],
+                [t('Date & Time'), t('Name'), t('Phone'), t('Vehicle Type'), t('Vehicle Number'), t('Check-in')],
             ];
 
             getFilteredData.forEach(visitor => {
@@ -328,14 +334,14 @@ export default function Reports() {
 
             showToast({
                 type: 'success',
-                title: 'Report Downloaded',
-                message: `${selectedPeriod} report saved successfully!`,
+                title: t("Report Downloaded"),
+                message: t('{period} report saved successfully!', { period: t(selectedPeriod) }),
             });
         } catch (err) {
             showToast({
                 type: 'error',
-                title: 'Download Failed',
-                message: 'Failed to generate Excel report.',
+                title: t("Download Failed"),
+                message: t("Failed to generate Excel report."),
             });
         } finally {
             setLoading(false);
@@ -359,8 +365,8 @@ export default function Reports() {
         if (!lastFilePath) {
             showToast({
                 type: 'error',
-                title: 'No Report',
-                message: 'Please try again.',
+                title: t("No Report"),
+                message: t("Please try again."),
             });
             return;
         }
@@ -371,31 +377,31 @@ export default function Reports() {
             if (!fileExists) {
                 showToast({
                     type: 'error',
-                    title: 'File Not Found',
-                    message: 'Please download the report first.',
+                    title: t("File Not Found"),
+                    message: t("Please download the report first."),
                 });
                 return;
             }
 
             await Share.open({
-                title: `Visitor Report - ${selectedPeriod}`,
-                message: `Visitor analytics report for ${selectedPeriod.toLowerCase()}`,
+                title: t('Visitor Report - {period}', { period: t(selectedPeriod) }),
+                message: t('Visitor analytics report for {period}', { period: t(selectedPeriod).toLowerCase() }),
                 url: 'file://' + lastFilePath,
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                subject: `Visitor Report - ${selectedPeriod}`,
+                subject: t('Visitor Report - {period}', { period: t(selectedPeriod) }),
             });
 
             showToast({
                 type: 'success',
-                title: 'Share Successful',
-                message: 'Report shared successfully!',
+                title: t("Share Successful"),
+                message: t("Report shared successfully!"),
             });
         } catch (err) {
             if (err.message !== 'User did not share') {
                 showToast({
                     type: 'error',
-                    title: 'Share Failed',
-                    message: 'Failed to share report.',
+                    title: t("Share Failed"),
+                    message: t("Failed to share report."),
                 });
             }
         }
@@ -416,8 +422,8 @@ export default function Reports() {
                         onPress={() => navigation.goBack()}
                     />
                     <View>
-                        <Text style={styles.title}>Reports & Analytics</Text>
-                        <Text style={styles.subtitle}>Comprehensive visitor insights</Text>
+                        <Text style={styles.title}>{t("Reports & Analytics")}</Text>
+                        <Text style={styles.subtitle}>{t("Comprehensive visitor insights")}</Text>
                     </View>
                 </View>
                 <View style={styles.buttonContainer}>
@@ -486,7 +492,7 @@ export default function Reports() {
                                     styles.periodText,
                                     selectedPeriod === period && styles.periodTextActive
                                 ]}>
-                                    {period}
+                                    {t(period)}
                                 </Text>
                             </TouchableOpacity>
                         ))}
@@ -494,8 +500,8 @@ export default function Reports() {
 
                     <View style={styles.metricsGrid}>
                         <CustomCard
-                            cardTitle="Total Visitors"
-                            cardText="All time records"
+                            cardTitle={t("Total Visitors")}
+                            cardText={t("All time records")}
                             colors={['#1D7CCF', '#0F4696']}
                             styles={styles}
                             iconBgColor="#578BC5"
@@ -510,13 +516,12 @@ export default function Reports() {
                             reportText={
                                 <Text style={styles.metricChange}>
                                     <Icon name="trending-up" size={13} color="#fff" />{' '}
-                                    {metrics.changePercent > 0 ? '+' : ''} {metrics.changePercent}%
-                                </Text>
+                                    {metrics.changePercent > 0 ? '+' : ''} {metrics.changePercent}{t("%")}</Text>
                             }
                         />
                         <CustomCard
-                            cardTitle="Active Now"
-                            cardText="Currently Inside"
+                            cardTitle={t("Active Now")}
+                            cardText={t("Currently Inside")}
                             colors={['#3E9142', '#1C5A21']}
                             styles={styles}
                             iconBgColor="#679969"
@@ -530,8 +535,8 @@ export default function Reports() {
                     </View>
                     <View style={styles.metricsGrid}>
                         <CustomCard
-                            cardTitle="Departed"
-                            cardText="Completed visits"
+                            cardTitle={t("Departed")}
+                            cardText={t("Completed visits")}
                             colors={['#23968B', '#034D41']}
                             styles={styles}
                             iconBgColor="#4A9F95"
@@ -545,8 +550,8 @@ export default function Reports() {
                             }]}
                         />
                         <CustomCard
-                            cardTitle="Peak Hour"
-                            cardText={`${formatPeakHour(peakHour.hour)} daily`}
+                            cardTitle={t("Peak Hour")}
+                            cardText={t('{time} daily', { time: formatPeakHour(peakHour.hour) })}
                             colors={['#26A5DF', '#045694']}
                             styles={styles}
                             iconBgColor="#4BA0CF"
@@ -562,26 +567,26 @@ export default function Reports() {
                     <View style={styles.sectionCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#ef4444' }]} />
-                            <Text style={styles.sectionTitle}>Vehicle Analysis</Text>
+                            <Text style={styles.sectionTitle}>{t("Vehicle Analysis")}</Text>
                             <Icon name="bar-chart-2" size={18} color="#8b92a7" />
                         </View>
 
                         <View style={styles.vehicleItem}>
-                            <Text style={styles.vehicleLabel}>Car</Text>
+                            <Text style={styles.vehicleLabel}>{t("Car")}</Text>
                             <View style={styles.vehicleBadge}>
                                 <Text style={styles.vehicleCount}>{vehicleAnalysis.car}</Text>
                             </View>
                         </View>
 
                         <View style={[styles.vehicleItem, styles.vehicleItemBike]}>
-                            <Text style={styles.vehicleLabel}>Bike</Text>
+                            <Text style={styles.vehicleLabel}>{t("Bike")}</Text>
                             <View style={styles.vehicleBadge}>
                                 <Text style={styles.vehicleCount}>{vehicleAnalysis.bike}</Text>
                             </View>
                         </View>
 
                         <View style={styles.popularVehicle}>
-                            <Text style={styles.popularLabel}>⭐ Most Popular Vehicle</Text>
+                            <Text style={styles.popularLabel}>{t("⭐ Most Popular Vehicle")}</Text>
                             <Text style={styles.popularValue}>{vehicleAnalysis.mostPopular}</Text>
                         </View>
                     </View>
@@ -589,14 +594,14 @@ export default function Reports() {
                     <View style={styles.sectionCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#3b82f6' }]} />
-                            <Text style={styles.sectionTitle}>Time Insights</Text>
+                            <Text style={styles.sectionTitle}>{t("Time Insights")}</Text>
                             <Icon name="trending-up" size={20} color="#8b92a7" />
                         </View>
 
                         <View style={[styles.timeInsightItem, styles.timeInsightGold]}>
                             <View style={styles.timeInsightLabel}>
                                 <View style={[styles.timeInsightIcon, { backgroundColor: '#fbbf24' }]} />
-                                <Text style={styles.timeInsightText}>⏰ Peak Hours</Text>
+                                <Text style={styles.timeInsightText}>{t("⏰ Peak Hours")}</Text>
                             </View>
                             <Text style={[styles.timeInsightValue, styles.timeInsightValueGold]}>
                                 {formatPeakHour(peakHour.hour)}
@@ -606,7 +611,7 @@ export default function Reports() {
                         <View style={[styles.timeInsightItem, styles.timeInsightGreen]}>
                             <View style={styles.timeInsightLabel}>
                                 <View style={[styles.timeInsightIcon, { backgroundColor: '#4ade80' }]} />
-                                <Text style={styles.timeInsightText}>📊 Avg. Stay Duration</Text>
+                                <Text style={styles.timeInsightText}>{t("📊 Avg. Stay Duration")}</Text>
                             </View>
                             <Text style={[styles.timeInsightValue, styles.timeInsightValueGreen]}>
                                 {avgStayDuration}
@@ -616,7 +621,7 @@ export default function Reports() {
                         <View style={[styles.timeInsightItem, styles.timeInsightBlue]}>
                             <View style={styles.timeInsightLabel}>
                                 <View style={[styles.timeInsightIcon, { backgroundColor: '#60a5fa' }]} />
-                                <Text style={styles.timeInsightText}>📅 Busiest Day</Text>
+                                <Text style={styles.timeInsightText}>{t("📅 Busiest Day")}</Text>
                             </View>
                             <Text style={[styles.timeInsightValue, styles.timeInsightValueBlue]}>
                                 {busiestDay}
@@ -627,16 +632,16 @@ export default function Reports() {
                     <View style={styles.performanceCard}>
                         <View style={styles.sectionHeader}>
                             <View style={[styles.sectionDot, { backgroundColor: '#10b981' }]} />
-                            <Text style={styles.sectionTitle}>Performance Metrics</Text>
+                            <Text style={styles.sectionTitle}>{t("Performance Metrics")}</Text>
                             <Icon name="activity" size={20} color="#8b92a7" />
                         </View>
 
-                        <Text style={styles.performanceLabel}>Check-in Speed</Text>
+                        <Text style={styles.performanceLabel}>{t("Check-in Speed")}</Text>
                         <View style={styles.performanceBar}>
                             <View style={[styles.performanceProgress, { width: `${checkInEfficiency}%` }]} />
                         </View>
                         <View style={styles.performanceScore}>
-                            <Text style={styles.performanceScoreText}>{checkInEfficiency}% Efficiency Score</Text>
+                            <Text style={styles.performanceScoreText}>{checkInEfficiency}{t("% Efficiency Score")}</Text>
                             <View style={styles.performanceBadge}>
                                 <Text style={styles.performanceBadgeText}>
                                     {getEfficiencyLabel(checkInEfficiency)}

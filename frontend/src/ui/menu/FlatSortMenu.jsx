@@ -2,18 +2,21 @@ import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { MyContext } from '../../context/ContextProvider';
+import useTranslation from "../../hooks/useTranslation.js";
+
 
 export default function FlatSortMenu({ toggleSort }) {
+  const t = useTranslation();
     const { orientation, appTheme } = useContext(MyContext);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
     const [items, setItems] = useState([
-        { label: 'S. No.', value: 'sno' },
-        { label: 'Name', value: 'name' },
-        { label: 'Phone No.', value: 'pno' },
-        { label: 'Apartment Name', value: 'apartmentname' },
-        { label: 'Floor No.', value: 'floorno' },
-        { label: 'Flat No.', value: 'flatno' },
+        { label: t("S. No."), value: 'sno' },
+        { label: t("Name"), value: 'name' },
+        { label: t("Phone No."), value: 'pno' },
+        { label: t("Apartment Name"), value: 'apartmentname' },
+        { label: t("Floor No."), value: 'floorno' },
+        { label: t("Flat No."), value: 'flatno' },
     ]);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
@@ -35,7 +38,7 @@ export default function FlatSortMenu({ toggleSort }) {
                 setValue={setValue}
                 setItems={setItems}
                 onChangeValue={handleValueChange}
-                placeholder="Sort by"
+                placeholder={t("Sort by")}
                 placeholderStyle={styles.placeholder}
                 style={styles.dropdown}
                 textStyle={styles.text}

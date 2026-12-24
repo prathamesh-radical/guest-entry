@@ -5,8 +5,11 @@ import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image, StyleSheet, View } from 'react-native';
 import { BACKEND_URL } from '../utils/constants';
+import useTranslation from "./useTranslation.js";
+
 
 export default function useFunctions() {
+  const t = useTranslation();
   const {
     setWrapperProps,
     showToast,
@@ -47,13 +50,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         triggerDataRefresh();
@@ -66,7 +69,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -92,7 +95,7 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
@@ -100,7 +103,7 @@ export default function useFunctions() {
         await AsyncStorage.setItem('id', String(data?.userId));
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -113,7 +116,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -145,13 +148,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         toggleModal('apartment', false);
@@ -162,7 +165,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -194,13 +197,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -210,7 +213,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -242,13 +245,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -258,7 +261,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -290,13 +293,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -306,7 +309,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -338,13 +341,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -354,7 +357,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -386,13 +389,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -402,7 +405,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -468,13 +471,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -483,7 +486,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -515,13 +518,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -531,7 +534,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -563,13 +566,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -579,7 +582,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -611,14 +614,14 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
         return false;
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         handleSetNull();
@@ -628,7 +631,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
       return false;
@@ -661,13 +664,13 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Oops!',
+          title: t("Oops!"),
           message: data.message,
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Good!',
+          title: t("Good!"),
           message: data.message,
         });
         navigation.navigate('Settings');
@@ -678,7 +681,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message,
       });
     } finally {
@@ -708,14 +711,14 @@ export default function useFunctions() {
       const data = await response.json();
 
       if (!response.ok) {
-        showToast({ type: 'error', title: 'Error', message: data.message });
+        showToast({ type: 'error', title: t("Error"), message: data.message });
       } else {
-        showToast({ type: 'success', title: 'Verified', message: data.message });
+        showToast({ type: 'success', title: t("Verified"), message: data.message });
         handleSetNull(); // Password fields clear karne ke liye
         if (onSuccess) onSuccess(); // Next modal kholne ke liye
       }
     } catch (error) {
-      showToast({ type: 'error', title: 'Oops!', message: error.message });
+      showToast({ type: 'error', title: t("Oops!"), message: error.message });
     } finally {
       setLoading(false);
     }
@@ -744,14 +747,14 @@ export default function useFunctions() {
       if (!response.ok) {
         showToast({
           type: 'error',
-          title: 'Deletion Failed',
+          title: t("Deletion Failed"),
           message: data.message
         });
       } else {
         showToast({
           type: 'success',
-          title: 'Account Deleted',
-          message: 'Your account and all data have been removed.'
+          title: t("Account Deleted"),
+          message: t("Your account and all data have been removed.")
         });
 
         // Account delete hone ke baad cleanup aur logout
@@ -769,7 +772,7 @@ export default function useFunctions() {
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Oops!',
+        title: t("Oops!"),
         message: error.message
       });
     } finally {

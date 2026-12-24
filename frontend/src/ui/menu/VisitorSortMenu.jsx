@@ -2,23 +2,26 @@ import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { MyContext } from '../../context/ContextProvider';
+import useTranslation from "../../hooks/useTranslation.js";
+
 
 export default function VisitorSortMenu({ toggleSort }) {
+  const t = useTranslation();
     const { orientation, appTheme } = useContext(MyContext);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
     const [items, setItems] = useState([
-        { label: 'S. No.', value: 'sno' },
-        { label: 'Visitor Name', value: 'vname' },
-        { label: 'Phone No.', value: 'pno' },
-        { label: 'Address', value: 'address' },
-        { label: 'Vehicle Type', value: 'vtype' },
-        { label: 'Vehicle No', value: 'vno' },
-        { label: 'Person to meet', value: 'ptm' },
-        { label: 'Apartment Name', value: 'apartmentname' },
-        { label: 'Floor No.', value: 'floorno' },
-        { label: 'Flat No.', value: 'flatno' },
-        { label: 'Date', value: 'date' },
+        { label: t("S. No."), value: 'sno' },
+        { label: t("Visitor Name"), value: 'vname' },
+        { label: t("Phone No."), value: 'pno' },
+        { label: t("Address"), value: 'address' },
+        { label: t("Vehicle Type"), value: 'vtype' },
+        { label: t("Vehicle No"), value: 'vno' },
+        { label: t("Person to meet"), value: 'ptm' },
+        { label: t("Apartment Name"), value: 'apartmentname' },
+        { label: t("Floor No."), value: 'floorno' },
+        { label: t("Flat No."), value: 'flatno' },
+        { label: t("Date"), value: 'date' },
     ]);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
@@ -41,7 +44,7 @@ export default function VisitorSortMenu({ toggleSort }) {
                 setValue={setValue}
                 setItems={setItems}
                 onChangeValue={handleValueChange}
-                placeholder="Sort by"
+                placeholder={t("Sort by")}
                 placeholderStyle={styles.placeholder}
                 style={styles.dropdown}
                 textStyle={styles.text}

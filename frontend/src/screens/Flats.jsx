@@ -22,8 +22,11 @@ import { AnimatedScreen } from '../components/AnimatedScreen';
 import AlertModal from '../ui/modal/AlertModal';
 import EditFlatModal from '../ui/modal/EditFlatModal';
 import FlatsSkeleton from '../skeleton/Flats';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Flat() {
+  const t = useTranslation();
   const {
     flatData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveFlatToTrash, showToast, flatTrashData, loader
   } = useContext(MyContext);
@@ -184,8 +187,8 @@ export default function Flat() {
       if (successCount > 0) {
         showToast({
           type: 'success',
-          title: 'Flats Deleted',
-          message: `${successCount} flat(s) moved to trash.`,
+          title: t("Flats Deleted"),
+          message: t('{count} flat(s) moved to trash.', { count: successCount }),
         });
         setShowBulkDeleteAlert(false);
         setSelectedIds(new Set());
@@ -193,15 +196,15 @@ export default function Flat() {
       } else {
         showToast({
           type: 'error',
-          title: 'Error',
-          message: 'Failed to delete flats',
+          title: t("Error"),
+          message: t("Failed to delete flats"),
         });
       }
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Error',
-        message: 'Failed to delete flats',
+        title: t("Error"),
+        message: t("Failed to delete flats"),
       });
     }
   };
@@ -213,24 +216,26 @@ export default function Flat() {
         if (result) {
           showToast({
             type: 'success',
-            title: 'Flat Moved to Trash',
-            message: `${selectedFlat.first_name} ${selectedFlat.last_name} has been moved to trash.`,
+            title: t("Flat Moved to Trash"),
+            message: t('{name} has been moved to trash.', {
+              name: `${selectedFlat.first_name} ${selectedFlat.last_name}`,
+            }),
           });
           setShowAlert(false);
           setSelectedFlat(null);
         } else {
           showToast({
             type: 'error',
-            title: 'Error',
-            message: 'Failed to move flat to trash',
+            title: t("Error"),
+            message: t("Failed to move flat to trash"),
           });
         }
       }
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Error',
-        message: 'Failed to move flat to trash',
+        title: t("Error"),
+        message: t("Failed to move flat to trash"),
       });
     }
   };
@@ -254,7 +259,7 @@ export default function Flat() {
                   setSelectedIds(new Set());
                 }}
               />
-              <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+              <Text style={styles.headerTitle}>{selectedIds.size}{t("selected")}</Text>
             </View>
             <View style={styles.btnContainer}>
               <TouchableOpacity onPress={toggleSelectAll}>
@@ -276,12 +281,12 @@ export default function Flat() {
                 iconColor={styles.headerIconColor}
                 onPress={() => navigation.goBack()}
               />
-              <Text style={styles.headerTitle}>Flat Management</Text>
+              <Text style={styles.headerTitle}>{t("Flat Management")}</Text>
             </View>
             <View style={styles.btnContainer}>
               <TouchableOpacity style={styles.addButton} onPress={() => setShowForm(!showForm)}>
                 <Icon name="plus" size={20} color="#fff" />
-                <Text style={styles.addButtonText}>Add</Text>
+                <Text style={styles.addButtonText}>{t("Add")}</Text>
               </TouchableOpacity>
             </View>
           </>
@@ -306,7 +311,7 @@ export default function Flat() {
 
           <View style={styles.searchContainer}>
             <Searchbar
-              placeholder="Search flats..."
+              placeholder={t("Search flats...")}
               placeholderTextColor={styles.placeholderColor}
               iconColor={styles.placeholderColor}
               clearIcon="close"
@@ -372,13 +377,12 @@ export default function Flat() {
                     <View style={styles.cardContainer}>
                       <View style={styles.cardHeader}>
                         <View style={styles.flatBadge}>
-                          <Text style={styles.flatBadgeText}>#{index + 1}</Text>
+                          <Text style={styles.flatBadgeText}>{t("#")}{index + 1}</Text>
                         </View>
                         <View style={styles.flatTitleContainer}>
-                          <Text style={styles.flatNumber}>Flat {item.flat_no}</Text>
+                          <Text style={styles.flatNumber}>{t("Flat")}{item.flat_no}</Text>
                           <View style={styles.floorNumberContainer}>
-                            <Text style={styles.floorNumber}>
-                              Floor {item.floor_no}
+                            <Text style={styles.floorNumber}>{t("Floor")}{item.floor_no}
                             </Text>
                           </View>
                         </View>
@@ -410,8 +414,7 @@ export default function Flat() {
                           <Icon name="phone-outline" size={16} color={styles.iconColor} />
                           <Text style={styles.infoText}>{item.phone_no}</Text>
                         </View>
-                        <Text style={styles.dateText}>
-                          Added:{' '}
+                        <Text style={styles.dateText}>{t("Added:")}{' '}
                           {new Date(item.date).toLocaleDateString('en-GB') || null}
                         </Text>
                       </View>
@@ -446,8 +449,10 @@ export default function Flat() {
 
           <AlertModal
             visible={showAlert}
-            title="Move to Trash?"
-            message={`Are you sure you want to move ${selectedFlat?.first_name} ${selectedFlat?.last_name} to trash? You can restore it later.`}
+            title={t("Move to Trash?")}
+            message={t('Are you sure you want to move {name} to trash? You can restore it later.', {
+              name: `${selectedFlat?.first_name || ''} ${selectedFlat?.last_name || ''}`.trim(),
+            })}
             onConfirm={handleConfirmDelete}
             onCancel={() => {
               setShowAlert(false);
@@ -456,8 +461,8 @@ export default function Flat() {
           />
           <AlertModal
             visible={showBulkDeleteAlert}
-            title="Delete Flats?"
-            message={`${selectedIds.size} flat(s) will be moved to trash. You can restore them later.`}
+            title={t("Delete Flats?")}
+            message={t('{count} flat(s) will be moved to trash. You can restore them later.', { count: selectedIds.size })}
             onConfirm={handleBulkDelete}
             onCancel={() => setShowBulkDeleteAlert(false)}
           />

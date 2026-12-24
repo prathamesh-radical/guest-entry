@@ -32,8 +32,11 @@ import EmailInput, {
 import LoadingScreen from './LoadingScreen';
 import { countryData } from '../data/countryData';
 import { BACKEND_URL } from '../utils/constants';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Registration() {
+  const t = useTranslation();
   const {
     registerFormData: formData,
     loading,
@@ -78,8 +81,8 @@ export default function Registration() {
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(normalizedEmail)) {
       showToast({
         type: 'error',
-        title: 'Invalid email',
-        message: 'Please enter a valid email address.',
+        title: t("Invalid email"),
+        message: t("Please enter a valid email address."),
       });
       return;
     }
@@ -107,14 +110,14 @@ export default function Registration() {
       setVerifiedEmail('');
       showToast({
         type: 'success',
-        title: 'Code sent',
+        title: t("Code sent"),
         message: data.message,
       });
     } catch (error) {
       console.log("error", error);
       showToast({
         type: 'error',
-        title: 'Could not send code',
+        title: t("Could not send code"),
         message: error.message,
       });
     } finally {
@@ -126,8 +129,8 @@ export default function Registration() {
     if (!/^\d{6}$/.test(otp.trim())) {
       showToast({
         type: 'error',
-        title: 'Invalid code',
-        message: 'Enter the 6-digit code sent to your email.',
+        title: t("Invalid code"),
+        message: t("Enter the 6-digit code sent to your email."),
       });
       return;
     }
@@ -151,13 +154,13 @@ export default function Registration() {
       setOtp('');
       showToast({
         type: 'success',
-        title: 'Email verified',
+        title: t("Email verified"),
         message: data.message,
       });
     } catch (error) {
       showToast({
         type: 'error',
-        title: 'Verification failed',
+        title: t("Verification failed"),
         message: error.message,
       });
     } finally {
@@ -169,9 +172,9 @@ export default function Registration() {
     if (!isEmailVerified) {
       showToast({
         type: 'error',
-        title: 'Email verification required',
+        title: t("Email verification required"),
         message:
-          'Verify your email address using the OTP before creating your account.',
+          t("Verify your email address using the OTP before creating your account."),
       });
       return;
     }
@@ -230,36 +233,36 @@ export default function Registration() {
           <View style={styles.iconContainer}>
             <Icon source="shield-outline" size={35} color="#fff" />
           </View>
-          <Text style={styles.heading}>Join SecureAccess</Text>
-          <Text style={styles.subHead}>Create your security dashboard</Text>
+          <Text style={styles.heading}>{t("Join SecureAccess")}</Text>
+          <Text style={styles.subHead}>{t("Create your security dashboard")}</Text>
           <View style={styles.formContainer}>
             {/* Name Row */}
             <View style={styles.nameContainer}>
               <View style={styles.nameFieldContainer}>
-                <Text style={styles.label}>First Name *</Text>
+                <Text style={styles.label}>{t("First Name *")}</Text>
                 <NameInput
                   styles={[styles.inputField, { marginBottom: 10 }]}
                   value={formData.first_name}
-                  placeholder="John"
+                  placeholder={t("John")}
                   onChangeText={text => handleChange('first_name')(text)}
                 />
               </View>
               <View style={styles.nameFieldContainer}>
-                <Text style={styles.label}>Last Name *</Text>
+                <Text style={styles.label}>{t("Last Name *")}</Text>
                 <NameInput
                   styles={[styles.inputField, { marginBottom: 10 }]}
                   value={formData.last_name}
-                  placeholder="Doe"
+                  placeholder={t("Doe")}
                   onChangeText={text => handleChange('last_name')(text)}
                 />
               </View>
             </View>
 
             {/* Email */}
-            <Text style={styles.label}>Email Address *</Text>
+            <Text style={styles.label}>{t("Email Address *")}</Text>
             <View style={styles.emailRow}>
               <EmailInput
-                placeholder="john@example.com"
+                placeholder={t("john@example.com")}
                 styles={[styles.inputField, styles.emailInput]}
                 contentStyles={styles.inputFieldContent}
                 value={formData.email}
@@ -287,7 +290,7 @@ export default function Registration() {
               <View style={styles.otpRow}>
                 <TextInput
                   style={[styles.inputField, styles.otpInput]}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder={t("Enter 6-digit OTP")}
                   placeholderTextColor="#A89B94"
                   keyboardType="number-pad"
                   maxLength={6}
@@ -301,17 +304,15 @@ export default function Registration() {
                   labelStyle={styles.verifyButtonLabel}
                   onPress={verifyEmailOtp}
                   loading={verifyingOtp}
-                  disabled={verifyingOtp || sendingOtp}>
-                  Confirm
-                </Button>
+                  disabled={verifyingOtp || sendingOtp}>{t("Confirm")}</Button>
               </View>
             )}
 
             {/* Phone Number */}
-            <Text style={styles.label}>Phone Number *</Text>
+            <Text style={styles.label}>{t("Phone Number *")}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <NumberInput
-                placeholder="1234567890"
+                placeholder={t("1234567890")}
                 styles={[styles.inputField, { flex: 1, marginLeft: 0 }]}
                 contentStyles={styles.inputFieldContent}
                 value={formData.phone_no}
@@ -320,7 +321,7 @@ export default function Registration() {
             </View>
 
             {/* Country Picker */}
-            <Text style={styles.label}>Country *</Text>
+            <Text style={styles.label}>{t("Country *")}</Text>
             <TouchableOpacity
               style={styles.countryPickerButton}
               onPress={() => setPickerVisible(true)}
@@ -355,7 +356,7 @@ export default function Registration() {
                 <View style={styles.modalContainer}>
                   {/* Modal Header */}
                   <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>Select Country</Text>
+                    <Text style={styles.modalTitle}>{t("Select Country")}</Text>
                     <TouchableOpacity
                       onPress={() => {
                         setPickerVisible(false);
@@ -371,7 +372,7 @@ export default function Registration() {
                     <Icon source="magnify" size={20} color="#C8C3BD" />
                     <TextInput
                       style={styles.searchInput}
-                      placeholder="Search country or code..."
+                      placeholder={t("Search country or code...")}
                       placeholderTextColor="#7A6F69"
                       value={searchQuery}
                       onChangeText={setSearchQuery}
@@ -389,7 +390,7 @@ export default function Registration() {
                   {filteredCountries.length === 0 ? (
                     <View style={styles.emptyState}>
                       <Icon source="earth-off" size={36} color="#61524D" />
-                      <Text style={styles.emptyText}>No countries found</Text>
+                      <Text style={styles.emptyText}>{t("No countries found")}</Text>
                     </View>
                   ) : (
                     <FlatList
@@ -430,9 +431,7 @@ export default function Registration() {
             </Modal>
 
             {/* Password */}
-            <Text style={[styles.label, { marginTop: 0 }]}>
-              Create Password *
-            </Text>
+            <Text style={[styles.label, { marginTop: 0 }]}>{t("Create Password *")}</Text>
             <PasswordInput
               styles={styles.inputField}
               contentStyles={styles.inputFieldContent}
@@ -441,9 +440,7 @@ export default function Registration() {
             />
 
             {/* Confirm Password */}
-            <Text style={[styles.label, { marginTop: 0 }]}>
-              Confirm Password *
-            </Text>
+            <Text style={[styles.label, { marginTop: 0 }]}>{t("Confirm Password *")}</Text>
             <ConfirmPasswordInput
               styles={styles.inputField}
               contentStyles={styles.inputFieldContent}
@@ -452,20 +449,17 @@ export default function Registration() {
             />
 
             <Button
-              children="Create Account"
+              children={t("Create Account")}
               icon="shield-outline"
               mode="contained-tonal"
               style={styles.button}
               labelStyle={styles.buttonLabelStyle}
               onPress={handleRegistrationSubmit}
             />
-            <Text style={styles.text}>
-              Already have an account?{'  '}
+            <Text style={styles.text}>{t("Already have an account?")}{'  '}
               <Text
                 style={styles.linkText}
-                onPress={() => navigation.navigate('Login')}>
-                Sign In
-              </Text>
+                onPress={() => navigation.navigate('Login')}>{t("Sign In")}</Text>
             </Text>
           </View>
         </ScrollView>

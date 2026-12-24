@@ -10,8 +10,11 @@ import VisitorSortMenu from '../ui/menu/VisitorSortMenu';
 import { formatDate, formatDateTime } from '../utils/formatData';
 import LinearGradient from 'react-native-linear-gradient';
 import { AnimatedScreen } from '../components/AnimatedScreen';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function CustomVisitors() {
+  const t = useTranslation();
     const { refreshing, onRefresh, selected, orientation, setSelected, setGradientColor, appTheme } = useContext(MyContext);
     const [sortColumn, setSortColumn] = useState('sno');
     const [sortDirection, setSortDirection] = useState({
@@ -137,24 +140,31 @@ export default function CustomVisitors() {
 
     const totalVisitors = filteredData.length;
 
-    let message = `No visitors from ${period} found.`;
+    const periodLabels = {
+        yesterday: t('Yesterday'),
+        today: t('Today'),
+        thisWeek: t('This Week'),
+        thisMonth: t('This Month'),
+        thisYear: t('This Year'),
+    };
+    let message = t('No visitors from {period} found.', { period: periodLabels[period] || period });
     if (searchQuery) {
-        message = 'No visitor match your search.';
+        message = t('No visitor match your search.');
     } else if (selected && filteredData.length === 0) {
-        message = 'No visitor found for the selected date.';
+        message = t('No visitor found for the selected date.');
     }
 
     let text = null;
     if (period === 'yesterday') {
-        text = 'Yesterdays Visitors';
+        text = t("Yesterday's Visitors");
     } else if (period === 'today') {
-        text = 'Todays Visitors';
+        text = t("Today's Visitors");
     } else if (period === 'thisWeek') {
-        text = 'This Weeks Visitors';
+        text = t("This Week's Visitors");
     } else if (period === 'thisMonth') {
-        text = 'This Months Visitors';
+        text = t("This Month's Visitors");
     } else if (period === 'thisYear') {
-        text = 'This Years Visitors';
+        text = t("This Year's Visitors");
     } else {
         text = 'Visitor Records';
     }
@@ -173,7 +183,7 @@ export default function CustomVisitors() {
                 <IconButton icon="arrow-left" size={20} onPress={() => navigation.goBack()} iconColor={styles.headerTitle.color} />
                 <View>
                     <Text style={styles.headerTitle}>{text}</Text>
-                    <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
+                    <Text style={styles.headerSubtitle}>{t("Comprehensive visitor management")}</Text>
                 </View>
             </View>
             <ScrollView
@@ -190,12 +200,12 @@ export default function CustomVisitors() {
             >
                 <AnimatedScreen>
                     <View style={styles.filterSection}>
-                        <Text style={styles.sectionTitle}>Filter & Search</Text>
+                        <Text style={styles.sectionTitle}>{t("Filter & Search")}</Text>
                         <View style={styles.filterMainContainer}>
                             <View style={styles.filterSubContainer}>
                                 <View style={styles.searchRow}>
                                     <Searchbar
-                                        placeholder="Search visitors..."
+                                        placeholder={t("Search visitors...")}
                                         placeholderTextColor={styles.filterPlaceholder.color}
                                         iconColor={styles.filterPlaceholder.color}
                                         clearIcon="close-circle-outline"
@@ -216,7 +226,7 @@ export default function CustomVisitors() {
                                         {selected ? (
                                             <Text style={styles.selectedDate}>{formatDate(selected)}</Text>
                                         ) : (
-                                            <Text style={styles.filterPlaceholder}>Filter by date</Text>
+                                            <Text style={styles.filterPlaceholder}>{t("Filter by date")}</Text>
                                         )}
                                     </View>
 
@@ -232,7 +242,7 @@ export default function CustomVisitors() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Total</Text>
+                                    <Text style={styles.statLabel}>{t("Total")}</Text>
                                     <Text style={styles.statNumber}>{totalVisitors}</Text>
                                 </View>
                                 <IconButton icon="trending-up" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -244,7 +254,7 @@ export default function CustomVisitors() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Active</Text>
+                                    <Text style={styles.statLabel}>{t("Active")}</Text>
                                     <Text style={styles.statNumber}>{TotalActive}</Text>
                                 </View>
                                 <IconButton icon="account-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -256,7 +266,7 @@ export default function CustomVisitors() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Departed</Text>
+                                    <Text style={styles.statLabel}>{t("Departed")}</Text>
                                     <Text style={styles.statNumber}>{TotalDeparted}</Text>
                                 </View>
                                 <IconButton icon="clock-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -278,8 +288,7 @@ export default function CustomVisitors() {
                                 >
                                     <View style={styles.cardHeader}>
                                         <View style={styles.cardHeaderLeft}>
-                                            <Text style={styles.visitorNumber}>
-                                                #{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
+                                            <Text style={styles.visitorNumber}>{t("#")}{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
                                             </Text>
                                             <Text style={styles.visitorName}>{item.first_name} {item.last_name}</Text>
                                         </View>
@@ -323,13 +332,13 @@ export default function CustomVisitors() {
 
                                         <View style={styles.infoRow}>
                                             <IconButton icon="account-tie" size={16} iconColor="#43A047" style={styles.infoIcon} />
-                                            <Text style={styles.infoText}>Meeting: {item.person_to_meet}</Text>
+                                            <Text style={styles.infoText}>{t("Meeting:")}{item.person_to_meet}</Text>
                                         </View>
 
                                         <View style={styles.infoRow}>
                                             <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
                                             <Text style={styles.infoText}>
-                                                {item.apartment_name} - Flat {item.flat_no}, Floor {item.floor_no}
+                                                {item.apartment_name}{t("- Flat")}{item.flat_no}{t(", Floor")}{item.floor_no}
                                             </Text>
                                         </View>
                                     </View>

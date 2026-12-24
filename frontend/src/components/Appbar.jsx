@@ -6,8 +6,10 @@ import { MyContext } from '../context/ContextProvider';
 import useFunctions from '../hooks/useFunctions';
 import LogoutModal from './LogoutModal';
 import MenuItem from './MenuItem';
+import useTranslation from '../hooks/useTranslation';
 
 export default function AppBar({ title, backAction }) {
+    const t = useTranslation();
     const { gradientColor } = useContext(MyContext);
     const { handleLogoutAction } = useFunctions();
     const [logoutVisible, setLogoutVisible] = useState(false);
@@ -52,7 +54,11 @@ export default function AppBar({ title, backAction }) {
                     ]}
                 >
                     {backAction}
-                    <Appbar.Content title={title} color="#fff" style={styles.appbar_title} />
+                    <Appbar.Content
+                        title={typeof title === 'string' ? t(title) : title}
+                        color="#fff"
+                        style={styles.appbar_title}
+                    />
                     
                     <IconButton
                         icon="dots-vertical"

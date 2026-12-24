@@ -7,6 +7,9 @@ import useFetch from '../hooks/useFetch';
 import { jwtDecode } from 'jwt-decode';
 import { navigationRef } from '../navigation/NavigationService';
 import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
+import { BACKEND_URL } from '../utils/constants';
+import { translate } from '../utils/translations';
+
 
 export const MyContext = createContext();
 const TRASH_STORAGE_KEY = 'apartment_trash';
@@ -18,6 +21,8 @@ export const MyContextProvider = ({ children }) => {
     const [refreshing, setRefreshing] = useState(false);
     const [isTokenChecked, setIsTokenChecked] = useState(false);
     const [appTheme, setAppTheme] = useState('Dark');
+    const [appLanguage, setAppLanguage] = useState('English');
+    const t = useCallback((message, values) => translate(appLanguage, message, values), [appLanguage]);
     const [trashData, setTrashData] = useState([]);
     const [flatTrashData, setFlatTrashData] = useState([]);
     const [visitorTrashData, setVisitorTrashData] = useState([]);
@@ -346,7 +351,7 @@ export const MyContextProvider = ({ children }) => {
         } catch (error) {
             showToast({
                 type: 'error',
-                title: "Logout Failed",
+                title: t("Logout Failed"),
                 message: error.message,
             });
         }
@@ -416,11 +421,36 @@ export const MyContextProvider = ({ children }) => {
         }
     };
 
+    const updateLanguage = async (language) => {
+        const token = await AsyncStorage.getItem('token');
+        const response = await fetch(`${BACKEND_URL}/api/auth/updateUserLanguage`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ language }),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Could not update language preference.');
+        }
+
+        setAppLanguage(language);
+    };
+
     const { data: apartmentData, loading: apartmentLoading } = useFetch('/api/apartment', refreshKey);
     const { data: flatData, loading: flatLoading } = useFetch('/api/flat', refreshKey);
     const { data: visitorData, loading: visitorLoading } = useFetch('/api/visitor', refreshKey);
     const { data: userData, loading: userLoading } = useFetch('/api/user', refreshKey);
-    const [wrapperProps, setWrapperProps] = useState({ title: "", backAction: null });
+    useEffect(() => {
+        const savedLanguage = userData?.[0]?.language;
+        if (typeof savedLanguage === 'string' && savedLanguage) {
+            setAppLanguage(savedLanguage);
+        }
+    }, [userData]);
+    const [wrapperProps, setWrapperProps] = useState({ title: t(""), backAction: null });
     const [modalsVisible, setModalsVisible] = useState({
         menu: false,
         apartment: false,
@@ -671,7 +701,7 @@ export const MyContextProvider = ({ children }) => {
     };
 
     const values = {
-        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch, appTheme, updateTheme, trashData, moveApartmentToTrash, restoreApartmentFromTrash, permanentlyDeleteFromTrash, flatTrashData, moveFlatToTrash, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, visitorTrashData, moveVisitorToTrash, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash
+        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch, appTheme, updateTheme, appLanguage, updateLanguage, trashData, moveApartmentToTrash, restoreApartmentFromTrash, permanentlyDeleteFromTrash, flatTrashData, moveFlatToTrash, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, visitorTrashData, moveVisitorToTrash, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash
     };
 
     return (

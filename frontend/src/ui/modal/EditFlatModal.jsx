@@ -5,8 +5,11 @@ import { MyContext } from '../../context/ContextProvider';
 import useFunctions from '../../hooks/useFunctions';
 import { Styles } from '../../styles/EditApartment';
 import DropDownPicker from 'react-native-dropdown-picker';
+import useTranslation from "../../hooks/useTranslation.js";
+
 
 export default function EditFlatModal({ visible, onClose, selectedFlat }) {
+  const t = useTranslation();
     const { updateFlatFormData: formData, loading, handleChange, orientation, apartmentData, setUpdateFlatFormData, appTheme } = useContext(MyContext);
     const { handleUpdateFlat } = useFunctions();
     const [open, setOpen] = useState(false);
@@ -94,13 +97,13 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
             <ScrollView contentContainerStyle={styles.blurContainer}>
                 <View style={styles.modalContainer}>
                     <View style={styles.modal}>
-                        <Text style={styles.modalTitle}>Edit Flat</Text>
+                        <Text style={styles.modalTitle}>{t("Edit Flat")}</Text>
                         <View style={styles.nameContainer}>
                             <View style={[styles.nameFieldContainer, { width: "47%" }]}>
-                                <Text style={styles.label}>First Name *</Text>
+                                <Text style={styles.label}>{t("First Name *")}</Text>
                                 <TextInput
                                     style={[styles.inputField, { color: styles.inputTextColor }]}
-                                    placeholder="Enter first name"
+                                    placeholder={t("Enter first name")}
                                     placeholderTextColor={styles.placeholderColor}
                                     value={formData.first_name || ''}
                                     keyboardType="default"
@@ -108,10 +111,10 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                                 />
                             </View>
                             <View style={[styles.nameFieldContainer, { width: "47%" }]}>
-                                <Text style={styles.label}>Last Name *</Text>
+                                <Text style={styles.label}>{t("Last Name *")}</Text>
                                 <TextInput
                                     style={[styles.inputField, { color: styles.inputTextColor }]}
-                                    placeholder="Enter last name"
+                                    placeholder={t("Enter last name")}
                                     placeholderTextColor={styles.placeholderColor}
                                     value={formData.last_name || ''}
                                     keyboardType="default"
@@ -120,10 +123,10 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                             </View>
                         </View>
                         <View style={styles.nameFieldContainer}>
-                            <Text style={[styles.label, { marginTop: 20 }]}>Phone Number *</Text>
+                            <Text style={[styles.label, { marginTop: 20 }]}>{t("Phone Number *")}</Text>
                             <TextInput
                                 style={[styles.inputField, { color: styles.inputTextColor }]}
-                                placeholder="Enter phone number"
+                                placeholder={t("Enter phone number")}
                                 placeholderTextColor={styles.placeholderColor}
                                 value={formData.phone_no || ''}
                                 keyboardType="number-pad"
@@ -131,7 +134,7 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                             />
                         </View>
                         <View style={styles.nameFieldContainer}>
-                            <Text style={[styles.label, { marginTop: 20 }]}>Apartment Name *</Text>
+                            <Text style={[styles.label, { marginTop: 20 }]}>{t("Apartment Name *")}</Text>
                             <DropDownPicker
                                 open={open}
                                 value={formData.apartment_name}
@@ -144,7 +147,7 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                                     handleApartmentChange(resolved);
                                 }}
                                 setItems={setItems}
-                                placeholder="Select Apartment"
+                                placeholder={t("Select Apartment")}
                                 placeholderStyle={{ color: styles.placeholderColor }}
                                 listMode="SCROLLVIEW"
                                 scrollViewProps={{ nestedScrollEnabled: true }}
@@ -159,7 +162,7 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                         </View>
                         <View style={[styles.nameContainer, { marginTop: 5 }]}>
                             <View style={[styles.nameFieldContainer, { width: "47%" }]}>
-                                <Text style={styles.label}>Floor No *</Text>
+                                <Text style={styles.label}>{t("Floor No *")}</Text>
                                 <DropDownPicker
                                     open={openFloor}
                                     value={formData.floor_no}
@@ -170,7 +173,7 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                                         handleChange("floor_no")(value);
                                     }}
                                     setItems={setFloorItems}
-                                    placeholder="Select Floor"
+                                    placeholder={t("Select Floor")}
                                     placeholderStyle={{ color: styles.placeholderColor }}
                                     zIndex={3000}
                                     zIndexInverse={1000}
@@ -186,10 +189,10 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                                 />
                             </View>
                             <View style={[styles.nameFieldContainer, { width: "47%" }]}>
-                                <Text style={styles.label}>Flat No *</Text>
+                                <Text style={styles.label}>{t("Flat No *")}</Text>
                                 <TextInput
                                     style={[styles.inputField, { paddingHorizontal: 12, color: styles.inputTextColor }]}
-                                    placeholder="101"
+                                    placeholder={t("101")}
                                     placeholderTextColor={styles.placeholderColor}
                                     value={formData.flat_no || ''}
                                     keyboardType="number-pad"
@@ -199,14 +202,14 @@ export default function EditFlatModal({ visible, onClose, selectedFlat }) {
                         </View>
                         <View style={styles.buttonContainer}>
                             <Button
-                                children={loading ? <ActivityIndicator color="#fff" size="small" /> : "Update"}
+                                children={loading ? <ActivityIndicator color="#fff" size="small" /> : t('Update')}
                                 mode="contained-tonal"
                                 style={[styles.button, { backgroundColor: '#1E90FF' }]}
                                 labelStyle={styles.buttonLabelStyle}
                                 onPress={(event) => handleUpdateFlat(event, selectedFlat.id, onClose)}
                             />
                             <Button
-                                children="Cancel"
+                                children={t("Cancel")}
                                 mode="contained-tonal"
                                 style={[styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: styles.cancelButtonBorder }]}
                                 labelStyle={[styles.buttonLabelStyle, styles.cancelBtn]}

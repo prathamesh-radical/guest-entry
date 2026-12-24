@@ -12,8 +12,11 @@ import { AnimatedScreen } from '../components/AnimatedScreen';
 import AlertModal from '../ui/modal/AlertModal';
 import EditApartmentModal from '../ui/modal/EditApartmentModal';
 import ApartmentSkeleton from '../skeleton/Apartment';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Apartment() {
+  const t = useTranslation();
     const {
         apartmentData: data, refreshing, onRefresh, orientation, setGradientColor, appTheme, moveApartmentToTrash, showToast, trashData, loader
     } = useContext(MyContext);
@@ -26,8 +29,8 @@ export default function Apartment() {
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
     const [items, setItems] = useState([
-        { label: 'S. No.', value: 'sno' },
-        { label: 'Name', value: 'name' },
+        { label: t("S. No."), value: 'sno' },
+        { label: t("Name"), value: 'name' },
     ]);
     const [sortColumn, setSortColumn] = useState('sno');
     const [sortDirection, setSortDirection] = useState({
@@ -131,8 +134,8 @@ export default function Apartment() {
             if (successCount > 0) {
                 showToast({
                     type: 'success',
-                    title: 'Apartments Deleted',
-                    message: `${successCount} apartment(s) moved to trash.`,
+                    title: t("Apartments Deleted"),
+                    message: t('{count} apartment(s) moved to trash.', { count: successCount }),
                 });
                 setShowBulkDeleteAlert(false);
                 setSelectedIds(new Set());
@@ -140,15 +143,15 @@ export default function Apartment() {
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to delete apartments',
+                    title: t("Error"),
+                    message: t("Failed to delete apartments"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to delete apartments',
+                title: t("Error"),
+                message: t("Failed to delete apartments"),
             });
         }
     };
@@ -159,23 +162,23 @@ export default function Apartment() {
             if (result) {
                 showToast({
                     type: 'success',
-                    title: 'Apartment Deleted',
-                    message: 'Apartment moved to trash. You can restore it later.',
+                    title: t("Apartment Deleted"),
+                    message: t("Apartment moved to trash. You can restore it later."),
                 });
                 setShowAlert(false);
                 setSelectedApartment(null);
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to delete apartment',
+                    title: t("Error"),
+                    message: t("Failed to delete apartment"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to delete apartment',
+                title: t("Error"),
+                message: t("Failed to delete apartment"),
             });
         }
     };
@@ -199,7 +202,7 @@ export default function Apartment() {
                                     setSelectedIds(new Set());
                                 }}
                             />
-                            <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+                            <Text style={styles.headerTitle}>{selectedIds.size}{t("selected")}</Text>
                         </View>
                         <View style={styles.btnContainer}>
                             <TouchableOpacity style={styles.deleteButton} onPress={toggleSelectAll}>
@@ -216,12 +219,12 @@ export default function Apartment() {
                     <>
                         <View style={styles.leftHeader}>
                             <IconButton icon="arrow-left" size={20} iconColor={styles.headerIconColor} onPress={() => navigation.goBack()} />
-                            <Text style={styles.headerTitle}>Apartment Management</Text>
+                            <Text style={styles.headerTitle}>{t("Apartment Management")}</Text>
                         </View>
                         <View style={styles.btnContainer}>
                             <TouchableOpacity style={styles.addButton} onPress={() => setShowForm(!showForm)}>
                                 <Icon name="plus" size={20} color="#fff" />
-                                <Text style={styles.addButtonText}>Add</Text>
+                                <Text style={styles.addButtonText}>{t("Add")}</Text>
                             </TouchableOpacity>
                         </View>
                     </>
@@ -241,7 +244,7 @@ export default function Apartment() {
 
                     <View style={styles.searchBarContainer}>
                         <Searchbar
-                            placeholder="Search apartments..."
+                            placeholder={t("Search apartments...")}
                             placeholderTextColor={styles.placeholderColor}
                             icon="magnify"
                             iconColor={styles.placeholderColor}
@@ -262,7 +265,7 @@ export default function Apartment() {
                             setValue={setValue}
                             setItems={setItems}
                             onChangeValue={handleValueChange}
-                            placeholder="Sort by"
+                            placeholder={t("Sort by")}
                             placeholderStyle={styles.placeholder}
                             style={styles.dropdown}
                             textStyle={styles.text}
@@ -322,15 +325,14 @@ export default function Apartment() {
                                         <View style={styles.cardContent}>
                                             <View style={styles.cardTitleContainer}>
                                                 <View style={styles.numberBadge}>
-                                                    <Text style={styles.badgeText}>#{index + 1}</Text>
+                                                    <Text style={styles.badgeText}>{t("#")}{index + 1}</Text>
                                                 </View>
                                                 <Text style={styles.cardTitle}>{item.apartment_name}</Text>
                                             </View>
                                             <View style={styles.cardDetails}>
                                                 <View style={styles.cardContent}>
-                                                    <Text style={styles.cardDate}>{item.total_floors || 0} Floors</Text>
-                                                    <Text style={styles.cardDate}>
-                                                        Added: {item.date ? new Date(item.date).toLocaleDateString('en-GB') : null}
+                                                    <Text style={styles.cardDate}>{item.total_floors || 0}{t("Floors")}</Text>
+                                                    <Text style={styles.cardDate}>{t("Added:")}{item.date ? new Date(item.date).toLocaleDateString('en-GB') : null}
                                                     </Text>
                                                 </View>
                                                 {!isBulkMode && (
@@ -367,8 +369,10 @@ export default function Apartment() {
                     )}
                     <AlertModal
                         visible={showAlert}
-                        title="Move to Trash?"
-                        message={`Are you sure you want to move ${selectedApartment?.apartment_name} to trash? You can restore it later.`}
+                        title={t("Move to Trash?")}
+                        message={t('Are you sure you want to move {name} to trash? You can restore it later.', {
+                            name: selectedApartment?.apartment_name || '',
+                        })}
                         onConfirm={(event) => handleConfirmDelete(event)}
                         onCancel={() => {
                             setShowAlert(false);
@@ -377,8 +381,8 @@ export default function Apartment() {
                     />
                     <AlertModal
                         visible={showBulkDeleteAlert}
-                        title="Move to Trash?"
-                        message={`${selectedIds.size} apartment(s) will be moved to trash. You can restore them later.`}
+                        title={t("Move to Trash?")}
+                        message={t('{count} apartment(s) will be moved to trash. You can restore them later.', { count: selectedIds.size })}
                         onConfirm={handleBulkDelete}
                         onCancel={() => setShowBulkDeleteAlert(false)}
                     />

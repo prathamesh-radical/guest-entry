@@ -10,8 +10,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import { analyticsData } from '../utils/constants';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import DashboardSkeleton from '../skeleton/Dashboard';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Dashboard() {
+  const t = useTranslation();
     const {
         apartmentData, flatData, visitorData, refreshing, onRefresh, orientation, setSection, setGradientColor, appTheme,
         trashData, flatTrashData, visitorTrashData, loader
@@ -137,14 +140,14 @@ export default function Dashboard() {
                 <AnimatedScreen>
                     <View style={styles.header}>
                         <Image source={require('../../assets/icons/flash.png')} style={{ width: 20, height: 20 }} tintColor='#1A78D4' />
-                        <Text style={styles.headerText}>Security Command Center</Text>
+                        <Text style={styles.headerText}>{t("Security Command Center")}</Text>
                         <Image source={require('../../assets/icons/flash.png')} style={{ width: 20, height: 20 }} tintColor='#1A78D4' />
                     </View>
-                    <Text style={styles.heading}>Real-time visitor monitoring & control</Text>
+                    <Text style={styles.heading}>{t("Real-time visitor monitoring & control")}</Text>
                     <View style={[styles.cardContainer, {gap: isPortrait ? "4%" : "2%"}]}>
                         <CustomCard
-                            cardTitle="Total Buildings"
-                            cardText="Managed Properties"
+                            cardTitle={t("Total Buildings")}
+                            cardText={t("Managed Properties")}
                             colors={['#1D7CCF', '#0F4696']}
                             styles={styles}
                             iconBgColor="#578BC5"
@@ -159,8 +162,8 @@ export default function Dashboard() {
                             appTheme={appTheme}
                         />
                         <CustomCard
-                            cardTitle="Active Visitors"
-                            cardText="Currently Inside"
+                            cardTitle={t("Active Visitors")}
+                            cardText={t("Currently Inside")}
                             colors={['#3E9142', '#1C5A21']}
                             styles={styles}
                             iconBgColor="#679969"
@@ -175,8 +178,8 @@ export default function Dashboard() {
                     </View>
                     <View style={[styles.cardContainer, {gap: isPortrait ? "4%" : "2%"}]}>
                         <CustomCard
-                            cardTitle="Total Floors"
-                            cardText="Across All Buildings"
+                            cardTitle={t("Total Floors")}
+                            cardText={t("Across All Buildings")}
                             colors={['#23968B', '#034D41']}
                             styles={styles}
                             iconBgColor="#4A9F95"
@@ -191,8 +194,8 @@ export default function Dashboard() {
                             appTheme={appTheme}
                         />
                         <CustomCard
-                            cardTitle="Registered Flats"
-                            cardText="Across All Buildings"
+                            cardTitle={t("Registered Flats")}
+                            cardText={t("Across All Buildings")}
                             colors={['#26A5DF', '#045694']}
                             styles={styles}
                             iconBgColor="#4BA0CF"
@@ -207,7 +210,7 @@ export default function Dashboard() {
                     </View>
                     <View style={styles.headingTwoContainer}>
                         <Image source={require('../../assets/icons/trend.png')} style={{ width: 20, height: 20 }} tintColor='#1E86E3' />
-                        <Text style={styles.headingTwo}>Visitor Analytics</Text>
+                        <Text style={styles.headingTwo}>{t("Visitor Analytics")}</Text>
                         <Divider style={styles.divider} />
                     </View>
                     <View style={styles.analyticsContainer}>
@@ -226,7 +229,7 @@ export default function Dashboard() {
                     </View>
                     <View style={[styles.headingTwoContainer, { marginTop: 0 }]}>
                         <Image source={require('../../assets/icons/flash.png')} style={{ width: 20, height: 20 }} tintColor='#357B3C' />
-                        <Text style={styles.headingTwo}>Quick Actions</Text>
+                        <Text style={styles.headingTwo}>{t("Quick Actions")}</Text>
                         <Divider style={[styles.divider, { borderColor: "#357B3C" }]} />
                     </View>
                     <LinearGradient
@@ -239,7 +242,7 @@ export default function Dashboard() {
                             mode='contained-tonal'
                             style={styles.registerButton}
                             labelStyle={styles.registerButtonLabel}
-                            children="Register New Visitor"
+                            children={t("Register New Visitor")}
                             icon="account-plus-outline"
                             onPress={() => navigation.navigate('New Entry')}
                         />
@@ -249,7 +252,7 @@ export default function Dashboard() {
                             mode='contained-tonal'
                             style={styles.buildButton}
                             labelStyle={{ color: "#1e88e5" }}
-                            children="Buildings"
+                            children={t("Buildings")}
                             icon="office-building-outline"
                             elevation={20}
                             onPress={() => navigation.navigate("Buildings")}
@@ -258,7 +261,7 @@ export default function Dashboard() {
                             mode='contained-tonal'
                             style={styles.buildButton}
                             labelStyle={{ color: "#26a69a" }}
-                            children="Flats"
+                            children={t("Flats")}
                             icon="map-marker-outline"
                             elevation={20}
                             onPress={() => navigation.navigate("Residential Units")}

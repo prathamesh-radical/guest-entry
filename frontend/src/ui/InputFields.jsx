@@ -1,6 +1,8 @@
 import React, { useContext } from 'react';
 import { TextInput } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function EmailInput({ styles, contentStyles, placeholder, value, onChangeText }) {
     return (
@@ -25,6 +27,7 @@ export default function EmailInput({ styles, contentStyles, placeholder, value, 
 }
 
 export function PasswordInput({ styles, contentStyles, value, onChangeText }) {
+  const t = useTranslation();
     const { securePassword, toggleSecurePassword } = useContext(MyContext);
 
     return (
@@ -35,7 +38,7 @@ export function PasswordInput({ styles, contentStyles, value, onChangeText }) {
             right={<TextInput.Icon icon={securePassword ? "eye-off-outline" : "eye-outline"} color="#D3D5D6" onPress={() => toggleSecurePassword()} />}
             style={styles}
             contentStyle={contentStyles}
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             placeholderTextColor="#939799"
             value={value}
             keyboardType="default"
@@ -48,6 +51,7 @@ export function PasswordInput({ styles, contentStyles, value, onChangeText }) {
 }
 
 export function ConfirmPasswordInput({ styles, contentStyles, value, onChangeText }) {
+  const t = useTranslation();
     const { secureConfirmPassword, toggleSecureConfirmPassword } = useContext(MyContext);
 
     return (
@@ -58,7 +62,7 @@ export function ConfirmPasswordInput({ styles, contentStyles, value, onChangeTex
             right={<TextInput.Icon icon={secureConfirmPassword ? "eye-off-outline" : "eye-outline"} color="#D3D5D6" onPress={() => toggleSecureConfirmPassword()} />}
             style={styles}
             contentStyle={contentStyles}
-            placeholder="Confirm password"
+            placeholder={t("Confirm password")}
             placeholderTextColor="#939799"
             value={value}
             keyboardType="default"

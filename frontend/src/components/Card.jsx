@@ -3,10 +3,13 @@ import React from 'react';
 import { View, Text, TouchableWithoutFeedback, Image, Dimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Icon } from 'react-native-paper';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function CustomCard({
     route, colors, styles, cardTitle, cardText, iconBgColor, iconName, value, display, mainStyle, customStyle, reportText
 }) {
+  const t = useTranslation();
     const navigation = useNavigation();
     const isFullWidth = iconName === "map-marker-outline";
 
@@ -32,7 +35,7 @@ export default function CustomCard({
                 </View>
                 {display === "yes" && (
                     <Text style={styles.textContainer}>
-                        <Icon source="eye" size={15} color="#BACFE7" /> <Text style={styles.cardText}>Tap to explore</Text>
+                        <Icon source="eye" size={15} color="#BACFE7" /> <Text style={styles.cardText}>{t("Tap to explore")}</Text>
                     </Text>
                 )}
                 {reportText}
@@ -42,15 +45,18 @@ export default function CustomCard({
 }
 
 export function VisitorsCard({ styles, onPress, src, analyticsLabel, colors, icon, visitorStats }) {
+    const t = useTranslation();
+    const isWeekly = analyticsLabel === 'This Week';
+
     return (
         <TouchableWithoutFeedback onPress={onPress}>
             <View style={styles.analyticsCard}>
                 <View style={styles.analyticsHeader}>
                     <View style={styles.analyticsLabelContainer}>
                         <Image source={src} style={{ width: 20, height: 20 }} />
-                        <Text style={styles.analyticsLabel}>{analyticsLabel}</Text>
+                        <Text style={styles.analyticsLabel}>{t(analyticsLabel)}</Text>
                     </View>
-                    {analyticsLabel === "This Week" ? (
+                    {isWeekly ? (
                         <LinearGradient
                             colors={colors}
                             start={{ x: 0, y: 0 }}

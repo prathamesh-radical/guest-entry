@@ -4,8 +4,11 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { ActivityIndicator, Button } from 'react-native-paper';
 import { Styles } from '../../styles/AlertModal';
 import { MyContext } from '../../context/ContextProvider';
+import useTranslation from "../../hooks/useTranslation.js";
+
 
 const AlertModal = ({ visible, onConfirm, onCancel, title, message }) => {
+  const t = useTranslation();
     const { orientation, loading, appTheme } = useContext(MyContext);
     const { height, width } = Dimensions.get('window');
     const isPortrait = orientation === 'portrait';
@@ -41,9 +44,7 @@ const AlertModal = ({ visible, onConfirm, onCancel, title, message }) => {
                                 onPress={onCancel}
                                 style={[styles.modalButton, { backgroundColor: '#FF0000' }]}
                                 icon="close-circle-outline"
-                            >
-                                Cancel
-                            </Button>
+                            >{t("Cancel")}</Button>
                         </View>
                     </View>
                 </View>

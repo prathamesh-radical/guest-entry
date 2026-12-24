@@ -4,6 +4,7 @@ import {MyContextProvider} from './src/context/ContextProvider';
 import AppContent from './src/AppContent';
 import {NavigationContainer} from '@react-navigation/native';
 import {navigationRef} from './src/navigation/NavigationService';
+import NetworkStatusModal from './src/components/NetworkStatusModal';
 export default function App() {
   useEffect(() => {
     NativeModules.EntrySplash.hide().catch(error => {
@@ -15,7 +16,10 @@ export default function App() {
   return (
     <NavigationContainer independent={true} ref={navigationRef}>
       <MyContextProvider>
-        <AppContent />
+        <>
+          <AppContent />
+          <NetworkStatusModal />
+        </>
       </MyContextProvider>
     </NavigationContainer>
   );

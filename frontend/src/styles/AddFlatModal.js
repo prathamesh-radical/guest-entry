@@ -120,7 +120,7 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             fontSize: 18,
         },
         cancelBtn: {
-            color: colors.btnText
+            color: colors.text
         },
         cancelButtonBorder: colors.border,
     });

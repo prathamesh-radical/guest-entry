@@ -7,9 +7,26 @@ import { sendRegistrationEmailOtp } from "../services/registrationEmailOtp.js";
 import { sendPasswordResetOtp } from "../services/passwordResetEmail.js";
 import { ensureEmailVerificationStatusColumn } from "../services/emailVerificationStatus.js";
 
-let emailVerificationTableReady;
-let profileEmailChangeTableReady;
-let passwordResetTableReady;
+let emailOtpVerificationTableReady;
+const EMAIL_OTP_TABLE = "email_otp_verifications";
+const OTP_PURPOSE = {
+    REGISTRATION: "registration",
+    PROFILE_VERIFICATION: "profile_verification",
+    PROFILE_EMAIL_CHANGE: "profile_email_change",
+    PASSWORD_RESET: "password_reset",
+};
+const SUPPORTED_LANGUAGES = [
+    "English",
+    "Hindi",
+    "Spanish",
+    "French",
+    "German",
+    "Arabic",
+    "Portuguese",
+    "Chinese",
+    "Japanese",
+    "Indonesian",
+];
 
 function queryAsync(sql, values = []) {
     return new Promise((resolve, reject) => {
@@ -23,63 +40,91 @@ function queryAsync(sql, values = []) {
     });
 }
 
-function ensureEmailVerificationTable() {
-    if (!emailVerificationTableReady) {
-        emailVerificationTableReady = queryAsync(`
-            CREATE TABLE IF NOT EXISTS email_verifications (
-                email VARCHAR(255) PRIMARY KEY,
-                otp_hash CHAR(64) NULL,
-                otp_expires_at DATETIME NOT NULL,
-                verified_until DATETIME NULL,
-                attempts INT NOT NULL DEFAULT 0,
-                last_sent_at DATETIME NOT NULL
-            )
-        `).catch((error) => {
-            emailVerificationTableReady = null;
-            throw error;
-        });
-    }
-    return emailVerificationTableReady;
+function getOtpScopeHash(purpose, scopeKey) {
+    return createHash("sha256").update(`${purpose}:${scopeKey}`).digest("hex");
 }
 
-function ensureProfileEmailChangeTable() {
-    if (!profileEmailChangeTableReady) {
-        profileEmailChangeTableReady = queryAsync(`
-            CREATE TABLE IF NOT EXISTS profile_email_change_verifications (
-                user_id BIGINT NOT NULL PRIMARY KEY,
-                email VARCHAR(255) NOT NULL,
-                otp_hash CHAR(64) NULL,
-                otp_expires_at DATETIME NOT NULL,
-                verified_until DATETIME NULL,
-                attempts INT NOT NULL DEFAULT 0,
-                last_sent_at DATETIME NOT NULL
-            )
-        `).catch((error) => {
-            profileEmailChangeTableReady = null;
-            throw error;
-        });
+async function migrateLegacyEmailOtpTables() {
+    const tables = await queryAsync(
+        `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME IN ('email_verifications', 'profile_email_change_verifications', 'password_reset_verifications')`,
+    );
+    const existingTables = new Set(tables.map(table => table.TABLE_NAME));
+
+    if (existingTables.has("email_verifications")) {
+        await queryAsync(
+            `INSERT IGNORE INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, user_id, email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at)
+             SELECT
+                CASE WHEN r.id IS NULL THEN ? ELSE ? END,
+                e.email,
+                SHA2(CONCAT(CASE WHEN r.id IS NULL THEN ? ELSE ? END, ':', e.email), 256),
+                r.id, e.email, e.otp_hash, e.otp_expires_at, e.verified_until, e.attempts, e.last_sent_at
+             FROM email_verifications e
+             LEFT JOIN registration r ON LOWER(r.email) = LOWER(e.email)`,
+            [
+                OTP_PURPOSE.REGISTRATION,
+                OTP_PURPOSE.PROFILE_VERIFICATION,
+                OTP_PURPOSE.REGISTRATION,
+                OTP_PURPOSE.PROFILE_VERIFICATION,
+            ],
+        );
     }
-    return profileEmailChangeTableReady;
+
+    if (existingTables.has("profile_email_change_verifications")) {
+        await queryAsync(
+            `INSERT IGNORE INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, user_id, email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at)
+             SELECT ?, CAST(user_id AS CHAR), SHA2(CONCAT(?, ':', user_id), 256),
+                    user_id, email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at
+             FROM profile_email_change_verifications`,
+            [OTP_PURPOSE.PROFILE_EMAIL_CHANGE, OTP_PURPOSE.PROFILE_EMAIL_CHANGE],
+        );
+    }
+
+    if (existingTables.has("password_reset_verifications")) {
+        await queryAsync(
+            `INSERT IGNORE INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, email, otp_hash, otp_expires_at, reset_token_hash,
+                 reset_token_expires_at, attempts, last_sent_at)
+             SELECT ?, email, SHA2(CONCAT(?, ':', email), 256), email, otp_hash, otp_expires_at,
+                    reset_token_hash, reset_token_expires_at, attempts, last_sent_at
+             FROM password_reset_verifications`,
+            [OTP_PURPOSE.PASSWORD_RESET, OTP_PURPOSE.PASSWORD_RESET],
+        );
+    }
 }
 
-function ensurePasswordResetTable() {
-    if (!passwordResetTableReady) {
-        passwordResetTableReady = queryAsync(`
-            CREATE TABLE IF NOT EXISTS password_reset_verifications (
-                email VARCHAR(255) PRIMARY KEY,
-                otp_hash CHAR(64) NULL,
-                otp_expires_at DATETIME NOT NULL,
-                reset_token_hash CHAR(64) NULL,
-                reset_token_expires_at DATETIME NULL,
-                attempts INT NOT NULL DEFAULT 0,
-                last_sent_at DATETIME NOT NULL
-            )
-        `).catch((error) => {
-            passwordResetTableReady = null;
+function ensureEmailOtpVerificationTable() {
+    if (!emailOtpVerificationTableReady) {
+        emailOtpVerificationTableReady = (async () => {
+            await queryAsync(`
+                CREATE TABLE IF NOT EXISTS ${EMAIL_OTP_TABLE} (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                    purpose VARCHAR(32) NOT NULL,
+                    scope_key VARCHAR(255) NOT NULL,
+                    scope_hash CHAR(64) NOT NULL,
+                    user_id BIGINT NULL,
+                    email VARCHAR(255) NOT NULL,
+                    otp_hash CHAR(64) NULL,
+                    otp_expires_at DATETIME NOT NULL,
+                    verified_until DATETIME NULL,
+                    reset_token_hash CHAR(64) NULL,
+                    reset_token_expires_at DATETIME NULL,
+                    attempts INT NOT NULL DEFAULT 0,
+                    last_sent_at DATETIME NOT NULL,
+                    UNIQUE KEY uq_email_otp_purpose_scope (purpose, scope_hash),
+                    KEY idx_email_otp_user_email (user_id, email)
+                )
+            `);
+            await migrateLegacyEmailOtpTables();
+        })().catch((error) => {
+            emailOtpVerificationTableReady = null;
             throw error;
         });
     }
-    return passwordResetTableReady;
+    return emailOtpVerificationTableReady;
 }
 
 function getConnectionAsync() {
@@ -140,7 +185,7 @@ export const SendRegistrationEmailOtp = async (req, res) => {
     }
 
     try {
-        await ensureEmailVerificationTable();
+        await ensureEmailOtpVerificationTable();
 
         const users = await queryAsync("SELECT id FROM registration WHERE email = ?", [email]);
         if (users.length > 0) {
@@ -148,8 +193,9 @@ export const SendRegistrationEmailOtp = async (req, res) => {
         }
 
         const existing = await queryAsync(
-            "SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent FROM email_verifications WHERE email = ?",
-            [email],
+            `SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
         );
         if (existing.length > 0 && existing[0].seconds_since_sent < 60) {
             return res.status(429).json({ message: "Please wait a minute before requesting another code.", success: false });
@@ -158,11 +204,13 @@ export const SendRegistrationEmailOtp = async (req, res) => {
         const otp = String(randomInt(100000, 1000000));
         await sendRegistrationEmailOtp(email, otp, firstName);
         await queryAsync(
-            `INSERT INTO email_verifications (email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at)
-             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), NULL, 0, NOW())
-             ON DUPLICATE KEY UPDATE otp_hash = VALUES(otp_hash), otp_expires_at = VALUES(otp_expires_at),
-                 verified_until = NULL, attempts = 0, last_sent_at = NOW()`,
-            [email, hashOtp(otp)],
+            `INSERT INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, email, otp_hash, otp_expires_at, attempts, last_sent_at)
+             VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), 0, NOW())
+             ON DUPLICATE KEY UPDATE email = VALUES(email), otp_hash = VALUES(otp_hash),
+                 otp_expires_at = VALUES(otp_expires_at), verified_until = NULL,
+                 reset_token_hash = NULL, reset_token_expires_at = NULL, attempts = 0, last_sent_at = NOW()`,
+            [OTP_PURPOSE.REGISTRATION, email, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email), email, hashOtp(otp)],
         );
 
         return res.status(200).json({ message: "Verification code sent to your email.", success: true });
@@ -180,10 +228,12 @@ export const VerifyRegistrationEmailOtp = async (req, res) => {
     }
 
     try {
-        await ensureEmailVerificationTable();
+        await ensureEmailOtpVerificationTable();
         const records = await queryAsync(
-            "SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired, (verified_until > NOW()) AS is_verified FROM email_verifications WHERE email = ?",
-            [email],
+            `SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired,
+                    (verified_until > NOW()) AS is_verified
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
         );
 
         if (records.length === 0) {
@@ -204,13 +254,18 @@ export const VerifyRegistrationEmailOtp = async (req, res) => {
         const expectedHash = Buffer.from(record.otp_hash || "", "hex");
         const submittedHash = Buffer.from(hashOtp(otp), "hex");
         if (expectedHash.length !== submittedHash.length || !timingSafeEqual(expectedHash, submittedHash)) {
-            await queryAsync("UPDATE email_verifications SET attempts = attempts + 1 WHERE email = ?", [email]);
+            await queryAsync(
+                `UPDATE ${EMAIL_OTP_TABLE} SET attempts = attempts + 1 WHERE purpose = ? AND scope_hash = ?`,
+                [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
+            );
             return res.status(400).json({ message: "Incorrect verification code.", success: false });
         }
 
         await queryAsync(
-            "UPDATE email_verifications SET otp_hash = NULL, verified_until = DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE email = ?",
-            [email],
+            `UPDATE ${EMAIL_OTP_TABLE}
+             SET otp_hash = NULL, verified_until = DATE_ADD(NOW(), INTERVAL 30 MINUTE)
+             WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
         );
         return res.status(200).json({ message: "Email verified successfully.", success: true });
     } catch (error) {
@@ -226,7 +281,7 @@ export const SendProfileEmailOtp = async (req, res) => {
     }
 
     try {
-        await ensureEmailVerificationTable();
+        await ensureEmailOtpVerificationTable();
         await ensureEmailVerificationStatusColumn();
         const users = await queryAsync(
             "SELECT email, first_name, email_verified FROM registration WHERE id = ?",
@@ -243,8 +298,9 @@ export const SendProfileEmailOtp = async (req, res) => {
 
         const email = normalizeEmail(user.email);
         const existing = await queryAsync(
-            "SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent FROM email_verifications WHERE email = ?",
-            [email],
+            `SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.PROFILE_VERIFICATION, getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email)],
         );
         if (existing.length > 0 && existing[0].seconds_since_sent < 60) {
             return res.status(429).json({ message: "Please wait a minute before requesting another code.", success: false });
@@ -253,11 +309,20 @@ export const SendProfileEmailOtp = async (req, res) => {
         const otp = String(randomInt(100000, 1000000));
         await sendRegistrationEmailOtp(email, otp, user.first_name);
         await queryAsync(
-            `INSERT INTO email_verifications (email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at)
-             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), NULL, 0, NOW())
-             ON DUPLICATE KEY UPDATE otp_hash = VALUES(otp_hash), otp_expires_at = VALUES(otp_expires_at),
-                 verified_until = NULL, attempts = 0, last_sent_at = NOW()`,
-            [email, hashOtp(otp)],
+            `INSERT INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, user_id, email, otp_hash, otp_expires_at, attempts, last_sent_at)
+             VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), 0, NOW())
+             ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), email = VALUES(email), otp_hash = VALUES(otp_hash),
+                 otp_expires_at = VALUES(otp_expires_at), verified_until = NULL,
+                 reset_token_hash = NULL, reset_token_expires_at = NULL, attempts = 0, last_sent_at = NOW()`,
+            [
+                OTP_PURPOSE.PROFILE_VERIFICATION,
+                email,
+                getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email),
+                userId,
+                email,
+                hashOtp(otp),
+            ],
         );
 
         return res.status(200).json({ message: "Verification code sent to your email.", success: true });
@@ -275,7 +340,7 @@ export const VerifyProfileEmailOtp = async (req, res) => {
     }
 
     try {
-        await ensureEmailVerificationTable();
+        await ensureEmailOtpVerificationTable();
         await ensureEmailVerificationStatusColumn();
         const users = await queryAsync(
             "SELECT email, email_verified FROM registration WHERE id = ?",
@@ -291,8 +356,9 @@ export const VerifyProfileEmailOtp = async (req, res) => {
         }
 
         const records = await queryAsync(
-            "SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired FROM email_verifications WHERE email = ?",
-            [email],
+            `SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ? AND user_id = ?`,
+            [OTP_PURPOSE.PROFILE_VERIFICATION, getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email), userId],
         );
         if (records.length === 0) {
             return res.status(400).json({ message: "Request an email verification code first.", success: false });
@@ -309,7 +375,10 @@ export const VerifyProfileEmailOtp = async (req, res) => {
         const expectedHash = Buffer.from(record.otp_hash || "", "hex");
         const submittedHash = Buffer.from(hashOtp(otp), "hex");
         if (expectedHash.length !== submittedHash.length || !timingSafeEqual(expectedHash, submittedHash)) {
-            await queryAsync("UPDATE email_verifications SET attempts = attempts + 1 WHERE email = ?", [email]);
+            await queryAsync(
+                `UPDATE ${EMAIL_OTP_TABLE} SET attempts = attempts + 1 WHERE purpose = ? AND scope_hash = ? AND user_id = ?`,
+                [OTP_PURPOSE.PROFILE_VERIFICATION, getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email), userId],
+            );
             return res.status(400).json({ message: "Incorrect verification code.", success: false });
         }
 
@@ -332,7 +401,10 @@ export const VerifyProfileEmailOtp = async (req, res) => {
         }
 
         try {
-            await queryAsync("DELETE FROM email_verifications WHERE email = ?", [email]);
+            await queryAsync(
+                `DELETE FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ? AND user_id = ?`,
+                [OTP_PURPOSE.PROFILE_VERIFICATION, getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email), userId],
+            );
         } catch (cleanupError) {
             console.error("Could not remove consumed profile email verification:", cleanupError);
         }
@@ -352,7 +424,7 @@ export const SendProfileEmailChangeOtp = async (req, res) => {
     }
 
     try {
-        await ensureProfileEmailChangeTable();
+        await ensureEmailOtpVerificationTable();
         const users = await queryAsync(
             "SELECT email, first_name FROM registration WHERE id = ?",
             [userId],
@@ -373,8 +445,9 @@ export const SendProfileEmailChangeOtp = async (req, res) => {
         }
 
         const existingVerification = await queryAsync(
-            "SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent FROM profile_email_change_verifications WHERE user_id = ?",
-            [userId],
+            `SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.PROFILE_EMAIL_CHANGE, getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId)],
         );
         if (existingVerification.length > 0 && existingVerification[0].seconds_since_sent < 60) {
             return res.status(429).json({ message: "Please wait a minute before requesting another code.", success: false });
@@ -383,12 +456,20 @@ export const SendProfileEmailChangeOtp = async (req, res) => {
         const otp = String(randomInt(100000, 1000000));
         await sendRegistrationEmailOtp(email, otp, users[0].first_name);
         await queryAsync(
-            `INSERT INTO profile_email_change_verifications
-                (user_id, email, otp_hash, otp_expires_at, verified_until, attempts, last_sent_at)
-             VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), NULL, 0, NOW())
+            `INSERT INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, user_id, email, otp_hash, otp_expires_at, attempts, last_sent_at)
+             VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), 0, NOW())
              ON DUPLICATE KEY UPDATE email = VALUES(email), otp_hash = VALUES(otp_hash),
-                 otp_expires_at = VALUES(otp_expires_at), verified_until = NULL, attempts = 0, last_sent_at = NOW()`,
-            [userId, email, hashOtp(otp)],
+                 otp_expires_at = VALUES(otp_expires_at), verified_until = NULL,
+                 reset_token_hash = NULL, reset_token_expires_at = NULL, attempts = 0, last_sent_at = NOW()`,
+            [
+                OTP_PURPOSE.PROFILE_EMAIL_CHANGE,
+                String(userId),
+                getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId),
+                userId,
+                email,
+                hashOtp(otp),
+            ],
         );
 
         return res.status(200).json({ message: "Verification code sent to your new email.", success: true });
@@ -407,13 +488,13 @@ export const VerifyProfileEmailChangeOtp = async (req, res) => {
     }
 
     try {
-        await ensureProfileEmailChangeTable();
+        await ensureEmailOtpVerificationTable();
         const records = await queryAsync(
             `SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired,
                     (verified_until > NOW()) AS is_verified
-             FROM profile_email_change_verifications
-             WHERE user_id = ? AND LOWER(email) = ?`,
-            [userId, email],
+             FROM ${EMAIL_OTP_TABLE}
+             WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ?`,
+            [OTP_PURPOSE.PROFILE_EMAIL_CHANGE, getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId), userId, email],
         );
         if (records.length === 0) {
             return res.status(400).json({ message: "Request a verification code for this email first.", success: false });
@@ -434,17 +515,18 @@ export const VerifyProfileEmailChangeOtp = async (req, res) => {
         const submittedHash = Buffer.from(hashOtp(otp), "hex");
         if (expectedHash.length !== submittedHash.length || !timingSafeEqual(expectedHash, submittedHash)) {
             await queryAsync(
-                "UPDATE profile_email_change_verifications SET attempts = attempts + 1 WHERE user_id = ?",
-                [userId],
+                `UPDATE ${EMAIL_OTP_TABLE} SET attempts = attempts + 1
+                 WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ?`,
+                [OTP_PURPOSE.PROFILE_EMAIL_CHANGE, getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId), userId, email],
             );
             return res.status(400).json({ message: "Incorrect verification code.", success: false });
         }
 
         await queryAsync(
-            `UPDATE profile_email_change_verifications
+            `UPDATE ${EMAIL_OTP_TABLE}
              SET otp_hash = NULL, verified_until = DATE_ADD(NOW(), INTERVAL 30 MINUTE)
-             WHERE user_id = ? AND LOWER(email) = ?`,
-            [userId, email],
+             WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ?`,
+            [OTP_PURPOSE.PROFILE_EMAIL_CHANGE, getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId), userId, email],
         );
         return res.status(200).json({ message: "New email verified successfully.", success: true });
     } catch (error) {
@@ -461,7 +543,7 @@ export const SendPasswordResetOtp = async (req, res) => {
 
     const genericMessage = "If an account exists for this email, a password reset code has been sent.";
     try {
-        await ensurePasswordResetTable();
+        await ensureEmailOtpVerificationTable();
         const users = await queryAsync(
             "SELECT first_name FROM registration WHERE email = ?",
             [email],
@@ -471,8 +553,9 @@ export const SendPasswordResetOtp = async (req, res) => {
         }
 
         const existing = await queryAsync(
-            "SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent FROM password_reset_verifications WHERE email = ?",
-            [email],
+            `SELECT TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS seconds_since_sent
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
         );
         if (existing.length > 0 && existing[0].seconds_since_sent < 60) {
             return res.status(200).json({ message: genericMessage, success: true });
@@ -481,12 +564,14 @@ export const SendPasswordResetOtp = async (req, res) => {
         const otp = String(randomInt(100000, 1000000));
         await sendPasswordResetOtp(email, otp, users[0].first_name);
         await queryAsync(
-            `INSERT INTO password_reset_verifications
-                (email, otp_hash, otp_expires_at, reset_token_hash, reset_token_expires_at, attempts, last_sent_at)
-             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), NULL, NULL, 0, NOW())
-             ON DUPLICATE KEY UPDATE otp_hash = VALUES(otp_hash), otp_expires_at = VALUES(otp_expires_at),
-                 reset_token_hash = NULL, reset_token_expires_at = NULL, attempts = 0, last_sent_at = NOW()`,
-            [email, hashOtp(otp)],
+            `INSERT INTO ${EMAIL_OTP_TABLE}
+                (purpose, scope_key, scope_hash, email, otp_hash, otp_expires_at,
+                 reset_token_hash, reset_token_expires_at, attempts, last_sent_at)
+             VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), NULL, NULL, 0, NOW())
+             ON DUPLICATE KEY UPDATE email = VALUES(email), otp_hash = VALUES(otp_hash),
+                 otp_expires_at = VALUES(otp_expires_at), reset_token_hash = NULL,
+                 reset_token_expires_at = NULL, verified_until = NULL, attempts = 0, last_sent_at = NOW()`,
+            [OTP_PURPOSE.PASSWORD_RESET, email, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email), email, hashOtp(otp)],
         );
 
         return res.status(200).json({ message: genericMessage, success: true });
@@ -504,10 +589,11 @@ export const VerifyPasswordResetOtp = async (req, res) => {
     }
 
     try {
-        await ensurePasswordResetTable();
+        await ensureEmailOtpVerificationTable();
         const records = await queryAsync(
-            "SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired FROM password_reset_verifications WHERE email = ?",
-            [email],
+            `SELECT otp_hash, attempts, (otp_expires_at <= NOW()) AS is_expired
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
         );
         if (records.length === 0) {
             return res.status(400).json({ message: "The verification code is invalid or expired. Request a new code.", success: false });
@@ -524,16 +610,19 @@ export const VerifyPasswordResetOtp = async (req, res) => {
         const expectedHash = Buffer.from(record.otp_hash || "", "hex");
         const submittedHash = Buffer.from(hashOtp(otp), "hex");
         if (expectedHash.length !== submittedHash.length || !timingSafeEqual(expectedHash, submittedHash)) {
-            await queryAsync("UPDATE password_reset_verifications SET attempts = attempts + 1 WHERE email = ?", [email]);
+            await queryAsync(
+                `UPDATE ${EMAIL_OTP_TABLE} SET attempts = attempts + 1 WHERE purpose = ? AND scope_hash = ?`,
+                [OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
+            );
             return res.status(400).json({ message: "The verification code is invalid or expired.", success: false });
         }
 
         const resetToken = randomBytes(32).toString("hex");
         await queryAsync(
-            `UPDATE password_reset_verifications
+            `UPDATE ${EMAIL_OTP_TABLE}
              SET otp_hash = NULL, reset_token_hash = ?, reset_token_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE)
-             WHERE email = ?`,
-            [hashResetToken(resetToken), email],
+             WHERE purpose = ? AND scope_hash = ?`,
+            [hashResetToken(resetToken), OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
         );
         return res.status(200).json({
             message: "Email verified. You can now set a new password.",
@@ -569,7 +658,7 @@ export const ResetPassword = async (req, res) => {
     let connection;
     let transactionStarted = false;
     try {
-        await ensurePasswordResetTable();
+        await ensureEmailOtpVerificationTable();
         connection = await getConnectionAsync();
         await transactionOperationAsync(connection, "beginTransaction");
         transactionStarted = true;
@@ -577,8 +666,8 @@ export const ResetPassword = async (req, res) => {
         const records = await connectionQueryAsync(
             connection,
             `SELECT reset_token_hash, (reset_token_expires_at > NOW()) AS is_valid
-             FROM password_reset_verifications WHERE email = ? FOR UPDATE`,
-            [email],
+             FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ? FOR UPDATE`,
+            [OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
         );
         const storedHash = Buffer.from(records[0]?.reset_token_hash || "", "hex");
         const submittedHash = Buffer.from(hashResetToken(resetToken), "hex");
@@ -607,8 +696,8 @@ export const ResetPassword = async (req, res) => {
 
         await connectionQueryAsync(
             connection,
-            "DELETE FROM password_reset_verifications WHERE email = ?",
-            [email],
+            `DELETE FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.PASSWORD_RESET, getOtpScopeHash(OTP_PURPOSE.PASSWORD_RESET, email)],
         );
         await transactionOperationAsync(connection, "commit");
         transactionStarted = false;
@@ -647,11 +736,12 @@ export const AdminRegister = async (req, res) => {
     }
 
     try {
-        await ensureEmailVerificationTable();
+        await ensureEmailOtpVerificationTable();
         await ensureEmailVerificationStatusColumn();
         const verification = await queryAsync(
-            "SELECT verified_until > NOW() AS is_verified FROM email_verifications WHERE email = ?",
-            [email],
+            `SELECT verified_until > NOW() AS is_verified FROM ${EMAIL_OTP_TABLE}
+             WHERE purpose = ? AND scope_hash = ?`,
+            [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
         );
         if (verification.length === 0 || !verification[0].is_verified) {
             return res.status(403).json({ message: "Verify your email address before creating an account.", success: false });
@@ -668,7 +758,10 @@ export const AdminRegister = async (req, res) => {
             [first_name, last_name, country, phone_no, email, hashedPassword],
         );
         try {
-            await queryAsync("DELETE FROM email_verifications WHERE email = ?", [email]);
+            await queryAsync(
+                `DELETE FROM ${EMAIL_OTP_TABLE} WHERE purpose = ? AND scope_hash = ?`,
+                [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
+            );
         } catch (cleanupError) {
             console.error("Could not remove consumed email verification:", cleanupError);
         }
@@ -745,7 +838,7 @@ export const UpdateUserData = async (req, res) => {
 
         const emailChanged = normalizeEmail(currentUsers[0].email) !== email;
         if (emailChanged) {
-            await ensureProfileEmailChangeTable();
+            await ensureEmailOtpVerificationTable();
             const existingUsers = await queryAsync(
                 "SELECT id FROM registration WHERE LOWER(email) = ? AND id <> ? LIMIT 1",
                 [email, userId],
@@ -756,9 +849,14 @@ export const UpdateUserData = async (req, res) => {
 
             const verifications = await queryAsync(
                 `SELECT verified_until > NOW() AS is_verified
-                 FROM profile_email_change_verifications
-                 WHERE user_id = ? AND LOWER(email) = ?`,
-                [userId, email],
+                 FROM ${EMAIL_OTP_TABLE}
+                 WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ?`,
+                [
+                    OTP_PURPOSE.PROFILE_EMAIL_CHANGE,
+                    getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId),
+                    userId,
+                    email,
+                ],
             );
             if (verifications.length === 0 || !verifications[0].is_verified) {
                 return res.status(403).json({ message: "Verify your new email address before updating your profile.", success: false });
@@ -770,12 +868,22 @@ export const UpdateUserData = async (req, res) => {
             ? `UPDATE registration
                SET first_name = ?, last_name = ?, email = ?, phone_no = ?, email_verified = 1
                WHERE id = ? AND EXISTS (
-                   SELECT 1 FROM profile_email_change_verifications
-                   WHERE user_id = ? AND LOWER(email) = ? AND verified_until > NOW()
+                   SELECT 1 FROM ${EMAIL_OTP_TABLE}
+                   WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ? AND verified_until > NOW()
                )`
             : "UPDATE registration SET first_name = ?, last_name = ?, email = ?, phone_no = ?, email_verified = ? WHERE id = ?";
         const updateValues = emailChanged
-            ? [first_name, last_name, email, phone_no, userId, userId, email]
+            ? [
+                first_name,
+                last_name,
+                email,
+                phone_no,
+                userId,
+                OTP_PURPOSE.PROFILE_EMAIL_CHANGE,
+                getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId),
+                userId,
+                email,
+            ]
             : [first_name, last_name, email, phone_no, emailVerified, userId];
         const updateResult = await queryAsync(updateSql, updateValues);
         if (emailChanged && updateResult.affectedRows === 0) {
@@ -785,8 +893,14 @@ export const UpdateUserData = async (req, res) => {
         if (emailChanged) {
             try {
                 await queryAsync(
-                    "DELETE FROM profile_email_change_verifications WHERE user_id = ? AND LOWER(email) = ?",
-                    [userId, email],
+                    `DELETE FROM ${EMAIL_OTP_TABLE}
+                     WHERE purpose = ? AND scope_hash = ? AND user_id = ? AND LOWER(email) = ?`,
+                    [
+                        OTP_PURPOSE.PROFILE_EMAIL_CHANGE,
+                        getOtpScopeHash(OTP_PURPOSE.PROFILE_EMAIL_CHANGE, userId),
+                        userId,
+                        email,
+                    ],
                 );
             } catch (cleanupError) {
                 console.error("Could not remove consumed profile email change verification:", cleanupError);
@@ -800,6 +914,32 @@ export const UpdateUserData = async (req, res) => {
         }
         console.error("Could not update user data:", error);
         return res.status(500).json({ message: "Internal Server Error", success: false });
+    }
+};
+
+export const UpdateUserLanguage = async (req, res) => {
+    const userId = req.user?.id;
+    const language = req.body?.language;
+
+    if (!userId) {
+        return res.status(401).json({ message: "Authentication is required.", success: false });
+    }
+
+    if (typeof language !== "string" || !SUPPORTED_LANGUAGES.includes(language)) {
+        return res.status(400).json({ message: "Unsupported language.", success: false });
+    }
+
+    try {
+        const users = await queryAsync("SELECT id FROM registration WHERE id = ?", [userId]);
+        if (users.length === 0) {
+            return res.status(404).json({ message: "User account was not found.", success: false });
+        }
+
+        await queryAsync("UPDATE registration SET language = ? WHERE id = ?", [language, userId]);
+        return res.status(200).json({ message: "Language preference updated successfully.", success: true, language });
+    } catch (error) {
+        console.error("Could not update user language:", error);
+        return res.status(500).json({ message: "Could not update language preference.", success: false });
     }
 };
 

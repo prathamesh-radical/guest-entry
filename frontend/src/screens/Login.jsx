@@ -8,8 +8,11 @@ import { MyContext } from '../context/ContextProvider';
 import { Styles } from '../styles/Login';
 import EmailInput, { PasswordInput } from '../ui/InputFields';
 import LoadingScreen from './LoadingScreen';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Login() {
+  const t = useTranslation();
     const { loginFormData: formData, loading, handleChange, refreshing, onRefresh, orientation, setGradientColor, appTheme } = useContext(MyContext);
     const { Wrapper, handleLogin } = useFunctions();
     const navigation = useNavigation();
@@ -41,18 +44,18 @@ export default function Login() {
                 <View style={styles.iconContainer}>
                     <Icon source="shield-outline" size={40} color={appTheme === "Dark" ? "#fff" : "#000"} />
                 </View>
-                <Text style={styles.heading}>Welcome Back</Text>
-                <Text style={styles.subHead}>Sign in to your secure dashboard</Text>
+                <Text style={styles.heading}>{t("Welcome Back")}</Text>
+                <Text style={styles.subHead}>{t("Sign in to your secure dashboard")}</Text>
                 <View style={styles.formContainer}>
-                    <Text style={styles.label}>Email Address</Text>
+                    <Text style={styles.label}>{t("Email Address")}</Text>
                     <EmailInput
-                        placeholder="admin@example.com"
+                        placeholder={t("admin@example.com")}
                         styles={styles.inputField}
                         contentStyles={styles.inputFieldContent}
                         value={formData.email}
                         onChangeText={(text) => handleChange("email")(text)}
                     />
-                    <Text style={styles.label}>Password</Text>
+                    <Text style={styles.label}>{t("Password")}</Text>
                     <PasswordInput
                         styles={styles.inputField}
                         contentStyles={styles.inputFieldContent}
@@ -66,23 +69,18 @@ export default function Login() {
                             style={styles.forgotPasswordButton}
                             labelStyle={styles.forgotPasswordLabel}
                             onPress={() => navigation.navigate('ForgotPassword', { email: formData.email })}
-                        >
-                            Forgot Password ?
-                        </Button>
+                        >{t("Forgot Password ?")}</Button>
                     </View>
                     <Button
-                        children="Sign in Securely"
+                        children={t("Sign in Securely")}
                         icon="shield-outline"
                         mode="contained-tonal"
                         style={styles.button}
                         labelStyle={styles.buttonLabelStyle}
                         onPress={(event) => handleLogin(event)}
                     />
-                    <Text style={styles.text}>
-                        Don't have an account?{'  '}
-                        <Text style={styles.linkText} onPress={() => navigation.navigate('Signup')}>
-                            Create Account
-                        </Text>
+                    <Text style={styles.text}>{t("Don't have an account?")}{'  '}
+                        <Text style={styles.linkText} onPress={() => navigation.navigate('Signup')}>{t("Create Account")}</Text>
                     </Text>
                 </View>
             </AnimatedScreen>

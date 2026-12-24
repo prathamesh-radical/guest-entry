@@ -2,8 +2,11 @@ import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Modal, Portal, Button, Icon } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 const LogoutModal = ({ visible, onDismiss, onConfirm }) => {
+  const t = useTranslation();
     const { appTheme } = useContext(MyContext);
     const styles = getStyles(appTheme);
 
@@ -18,10 +21,8 @@ const LogoutModal = ({ visible, onDismiss, onConfirm }) => {
                     <Icon source="logout" size={35} color="#E84E49" />
                 </View>
 
-                <Text style={styles.title}>Confirm Logout</Text>
-                <Text style={styles.subtitle}>
-                    Are you sure you want to sign out of your account?
-                </Text>
+                <Text style={styles.title}>{t("Confirm Logout")}</Text>
+                <Text style={styles.subtitle}>{t("Are you sure you want to sign out of your account?")}</Text>
 
                 <View style={styles.actions}>
                     <Button 
@@ -29,17 +30,13 @@ const LogoutModal = ({ visible, onDismiss, onConfirm }) => {
                         onPress={onDismiss} 
                         style={styles.cancelBtn}
                         labelStyle={styles.cancelBtnLabel}
-                    >
-                        Stay
-                    </Button>
+                    >{t("Stay")}</Button>
                     <Button 
                         mode="contained" 
                         onPress={onConfirm} 
                         style={styles.logoutBtn}
                         labelStyle={styles.logoutBtnLabel}
-                    >
-                        Logout
-                    </Button>
+                    >{t("Logout")}</Button>
                 </View>
             </Modal>
         </Portal>

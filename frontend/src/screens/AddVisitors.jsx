@@ -28,48 +28,50 @@ import { Styles } from '../styles/AddVisitors';
 import LinearGradient from 'react-native-linear-gradient';
 import LoadingScreen from './LoadingScreen';
 import { AnimatedScreen } from '../components/AnimatedScreen';
+import useTranslation from "../hooks/useTranslation.js";
 
-const PURPOSE_OPTIONS = (appTheme) => [
+
+const PURPOSE_OPTIONS = (appTheme, t) => [
   {
-    label: 'Meet',
+    label: t('Meet'),
     value: 'Meet',
     icon: () => <Icon source="account-group" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Delivery',
+    label: t('Delivery'),
     value: 'Delivery',
     icon: () => <Icon source="package-variant" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Servant',
+    label: t('Servant'),
     value: 'Servant',
     icon: () => <Icon source="account-wrench" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Other',
+    label: t('Other'),
     value: 'Other',
     icon: () => <Icon source="dots-horizontal" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
 ];
 
-const VEHICLE_OPTIONS = (appTheme) =>  [
+const VEHICLE_OPTIONS = (appTheme, t) =>  [
   {
-    label: 'Walking',
+    label: t('Walking'),
     value: 'Walking',
     icon: () => <Icon source="walk" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Cycle',
+    label: t('Cycle'),
     value: 'Cycle',
     icon: () => <Icon source="bike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Bike',
+    label: t('Bike'),
     value: 'Bike',
     icon: () => <Icon source="motorbike" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
   {
-    label: 'Car',
+    label: t('Car'),
     value: 'Car',
     icon: () => <Icon source="car" size={20} color={appTheme === "Dark" ? "#fff" : "#000"} />,
   },
@@ -105,6 +107,7 @@ function SectionHeader({ styles, color, title, topMargin }) {
 }
 
 export default function AddVisitors() {
+  const t = useTranslation();
   const {
     visitorFormData: formData,
     apartmentData,
@@ -128,8 +131,8 @@ export default function AddVisitors() {
   const { height, width } = Dimensions.get('window');
   const isPortrait = orientation === 'portrait';
   const styles = Styles({ width, height, isPortrait, theme: appTheme });
-  const purposeOptions = PURPOSE_OPTIONS(appTheme);
-  const vehicleOptions = VEHICLE_OPTIONS(appTheme);
+  const purposeOptions = PURPOSE_OPTIONS(appTheme, t);
+  const vehicleOptions = VEHICLE_OPTIONS(appTheme, t);
 
   const isMounted = useRef(true);
   
@@ -321,8 +324,8 @@ export default function AddVisitors() {
           iconColor={appTheme === "Dark" ? "#fff" : "#000"}
         />
         <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>New Visitor Entry</Text>
-          <Text style={styles.headerSubtitle}>Register a visitor securely</Text>
+          <Text style={styles.headerTitle}>{t("New Visitor Entry")}</Text>
+          <Text style={styles.headerSubtitle}>{t("Register a visitor securely")}</Text>
         </View>
       </View>
 
@@ -343,15 +346,15 @@ export default function AddVisitors() {
             <SectionHeader
               styles={styles}
               color="#4A90E2"
-              title="Visitor Information"
+              title={t("Visitor Information")}
             />
 
             <View style={styles.nameRow}>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>First Name *</Text>
+                <Text style={styles.fieldLabel}>{t("First Name *")}</Text>
                 <TextInput
                   style={styles.inputField}
-                  placeholder="First name"
+                  placeholder={t("First name")}
                   placeholderTextColor="#aaa"
                   value={formData.first_name}
                   onChangeText={text => {
@@ -365,10 +368,10 @@ export default function AddVisitors() {
                 ) : null}
               </View>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>Last Name *</Text>
+                <Text style={styles.fieldLabel}>{t("Last Name *")}</Text>
                 <TextInput
                   style={styles.inputField}
-                  placeholder="Last name"
+                  placeholder={t("Last name")}
                   placeholderTextColor="#aaa"
                   value={formData.last_name}
                   onChangeText={text => {
@@ -383,10 +386,10 @@ export default function AddVisitors() {
               </View>
             </View>
 
-            <Text style={styles.fieldLabel}>Mobile Number *</Text>
+            <Text style={styles.fieldLabel}>{t("Mobile Number *")}</Text>
             <TextInput
               style={styles.inputField}
-              placeholder="Enter mobile number"
+              placeholder={t("Enter mobile number")}
               placeholderTextColor="#aaa"
               value={formData.phone_no}
               keyboardType="number-pad"
@@ -400,10 +403,10 @@ export default function AddVisitors() {
               <Text style={styles.errorText}>{errors.phone_no}</Text>
             ) : null}
 
-            <Text style={styles.fieldLabel}>Address *</Text>
+            <Text style={styles.fieldLabel}>{t("Address *")}</Text>
             <TextInput
               style={[styles.inputField, styles.textArea]}
-              placeholder="Visitor's place / address"
+              placeholder={t("Visitor's place / address")}
               placeholderTextColor="#aaa"
               value={formData.address}
               onChangeText={text => {
@@ -420,7 +423,7 @@ export default function AddVisitors() {
 
             <View style={styles.visitorCountRow}>
               <View style={styles.counterContainer}>
-                <Text style={styles.fieldLabel}>Number of Visitors *</Text>
+                <Text style={styles.fieldLabel}>{t("Number of Visitors *")}</Text>
                 <View style={styles.counterRow}>
                   <TouchableOpacity
                     activeOpacity={0.7}
@@ -449,7 +452,7 @@ export default function AddVisitors() {
               </View>
 
               <View style={styles.isActiveContainer}>
-                <Text style={styles.fieldLabel}>Is Active ?</Text>
+                <Text style={styles.fieldLabel}>{t("Is Active ?")}</Text>
                 <View style={styles.switchWrapper}>
                   <Switch
                     value={formData.isActive || false}
@@ -468,14 +471,14 @@ export default function AddVisitors() {
             <SectionHeader
               styles={styles}
               color="#D133AB"
-              title="Visit Details"
+              title={t("Visit Details")}
               topMargin
             />
 
-            <Text style={styles.fieldLabel}>Purpose of Visit *</Text>
+            <Text style={styles.fieldLabel}>{t("Purpose of Visit *")}</Text>
             <DropDownPicker
               {...dropdownProps('purpose', 5000, 1000)}
-              placeholder="Select purpose"
+              placeholder={t("Select purpose")}
               onChangeValue={value => {
                 handleChange('purpose')(value);
                 if (value !== 'Other') {
@@ -492,10 +495,10 @@ export default function AddVisitors() {
 
             {formData.purpose === 'Other' && (
               <View style={{ marginTop: 10 }}>
-                <Text style={styles.fieldLabel}>Specify Purpose *</Text>
+                <Text style={styles.fieldLabel}>{t("Specify Purpose *")}</Text>
                 <TextInput
                   style={styles.inputField}
-                  placeholder="Please describe the purpose"
+                  placeholder={t("Please describe the purpose")}
                   placeholderTextColor="#aaa"
                   value={formData.other_purpose}
                   onChangeText={text => {
@@ -512,14 +515,14 @@ export default function AddVisitors() {
 
             <View style={styles.nameRow}>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>Date</Text>
+                <Text style={styles.fieldLabel}>{t("Date")}</Text>
                 <View style={styles.autoField}>
                   <Icon source="calendar" size={16} color="#59AC5E" />
                   <Text style={styles.autoFieldText}>{visitDate}</Text>
                 </View>
               </View>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>Time</Text>
+                <Text style={styles.fieldLabel}>{t("Time")}</Text>
                 <View style={styles.autoField}>
                   <Icon source="clock-outline" size={16} color="#59AC5E" />
                   <Text style={styles.autoFieldText}>{visitTime}</Text>
@@ -531,16 +534,16 @@ export default function AddVisitors() {
             <SectionHeader
               styles={styles}
               color="#F5A623"
-              title="Vehicle Details"
+              title={t("Vehicle Details")}
               topMargin
             />
 
             <View style={styles.vehicleRow}>
               <View style={styles.vehicleTypeContainer}>
-                <Text style={styles.fieldLabel}>Vehicle Type *</Text>
+                <Text style={styles.fieldLabel}>{t("Vehicle Type *")}</Text>
                 <DropDownPicker
                   {...dropdownProps('vehicle_type', 4000, 2000)}
-                  placeholder="Select type"
+                  placeholder={t("Select type")}
                   onChangeValue={value => {
                     handleChange('vehicle_type')(value);
                     if (errors.vehicle_type)
@@ -554,10 +557,10 @@ export default function AddVisitors() {
               {(formData?.vehicle_type === 'Car' ||
                 formData?.vehicle_type === 'Bike') && (
                   <View style={styles.nameContain}>
-                    <Text style={styles.fieldLabel}>Vehicle Number *</Text>
+                    <Text style={styles.fieldLabel}>{t("Vehicle Number *")}</Text>
                     <TextInput
                       style={styles.inputField}
-                      placeholder="e.g. MH12AB1234"
+                      placeholder={t("e.g. MH12AB1234")}
                       placeholderTextColor="#aaa"
                       value={formData.vehicle_no}
                       onChangeText={text => {
@@ -578,14 +581,14 @@ export default function AddVisitors() {
             <SectionHeader
               styles={styles}
               color="#9715FA"
-              title="Visit Location"
+              title={t("Visit Location")}
               topMargin
             />
 
-            <Text style={styles.fieldLabel}>Select Building *</Text>
+            <Text style={styles.fieldLabel}>{t("Select Building *")}</Text>
             <DropDownPicker
               {...dropdownProps('apartment', 3000, 3000)}
-              placeholder="Choose building"
+              placeholder={t("Choose building")}
               onChangeValue={value => {
                 handleChange('apartment_name')(value);
                 if (errors.apartment) setErrors(p => ({ ...p, apartment: null }));
@@ -597,10 +600,10 @@ export default function AddVisitors() {
 
             <View style={styles.nameRow}>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>Floor No. *</Text>
+                <Text style={styles.fieldLabel}>{t("Floor No. *")}</Text>
                 <DropDownPicker
                   {...dropdownProps('floor', 2000, 4000)}
-                  placeholder="Floor"
+                  placeholder={t("Floor")}
                   onChangeValue={value => {
                     handleChange('floor_no')(value);
                     if (errors.floor) setErrors(p => ({ ...p, floor: null }));
@@ -611,10 +614,10 @@ export default function AddVisitors() {
                 ) : null}
               </View>
               <View style={styles.nameContain}>
-                <Text style={styles.fieldLabel}>Flat *</Text>
+                <Text style={styles.fieldLabel}>{t("Flat *")}</Text>
                 <DropDownPicker
                   {...dropdownProps('flat', 1000, 5000)}
-                  placeholder="Flat"
+                  placeholder={t("Flat")}
                   onChangeValue={value => {
                     handleChange('flat_no')(value);
                     if (errors.flat) setErrors(p => ({ ...p, flat: null }));
@@ -626,10 +629,10 @@ export default function AddVisitors() {
               </View>
             </View>
 
-            <Text style={styles.fieldLabel}>Person to Meet *</Text>
+            <Text style={styles.fieldLabel}>{t("Person to Meet *")}</Text>
             <TextInput
               style={styles.inputFieldReadOnly}
-              placeholder="Auto-filled from flat selection"
+              placeholder={t("Auto-filled from flat selection")}
               placeholderTextColor="#555"
               value={formData.person_to_meet}
               editable={false}
@@ -649,9 +652,7 @@ export default function AddVisitors() {
                 style={styles.submitButton}
                 labelStyle={styles.submitButtonLabel}
                 onPress={handleSubmit}
-                icon={() => <Icon source="floppy" size={20} color="#fff" />}>
-                Register Visitor Entry
-              </Button>
+                icon={() => <Icon source="floppy" size={20} color="#fff" />}>{t("Register Visitor Entry")}</Button>
             </LinearGradient>
           </View>
         </AnimatedScreen>

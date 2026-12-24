@@ -18,11 +18,14 @@ import { Styles } from '../styles/ForgotPassword';
 import EmailInput, { PasswordInput } from '../ui/InputFields';
 import { BACKEND_URL } from '../utils/constants';
 import LoadingScreen from './LoadingScreen';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const EMPTY_OTP = ['', '', '', '', '', ''];
 
 export default function ForgotPassword() {
+  const t = useTranslation();
     const route = useRoute();
     const navigation = useNavigation();
     const { Wrapper } = useFunctions();
@@ -99,8 +102,8 @@ export default function ForgotPassword() {
         if (!EMAIL_PATTERN.test(normalizedEmail)) {
             showToast({
                 type: 'error',
-                title: 'Invalid email',
-                message: 'Please enter a valid email address.',
+                title: t("Invalid email"),
+                message: t("Please enter a valid email address."),
             });
             return;
         }
@@ -128,13 +131,13 @@ export default function ForgotPassword() {
             setConfirmPassword('');
             showToast({
                 type: 'success',
-                title: 'Check your email',
+                title: t("Check your email"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Could not send code',
+                title: t("Could not send code"),
                 message: error.message,
             });
         } finally {
@@ -147,8 +150,8 @@ export default function ForgotPassword() {
         if (otp.length !== EMPTY_OTP.length) {
             showToast({
                 type: 'error',
-                title: 'Incomplete code',
-                message: 'Enter all 6 digits from the email.',
+                title: t("Incomplete code"),
+                message: t("Enter all 6 digits from the email."),
             });
             return;
         }
@@ -172,13 +175,13 @@ export default function ForgotPassword() {
             setOtpDigits(EMPTY_OTP);
             showToast({
                 type: 'success',
-                title: 'Code verified',
+                title: t("Code verified"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Verification failed',
+                title: t("Verification failed"),
                 message: error.message,
             });
         } finally {
@@ -190,16 +193,16 @@ export default function ForgotPassword() {
         if (!newPassword || !confirmPassword) {
             showToast({
                 type: 'error',
-                title: 'Password required',
-                message: 'Enter and confirm your new password.',
+                title: t("Password required"),
+                message: t("Enter and confirm your new password."),
             });
             return;
         }
         if (newPassword !== confirmPassword) {
             showToast({
                 type: 'error',
-                title: 'Passwords do not match',
-                message: 'Please make sure both password fields match.',
+                title: t("Passwords do not match"),
+                message: t("Please make sure both password fields match."),
             });
             return;
         }
@@ -225,7 +228,7 @@ export default function ForgotPassword() {
             handleChange('password')('');
             showToast({
                 type: 'success',
-                title: 'Password reset',
+                title: t("Password reset"),
                 message: data.message,
             });
             navigation.reset({
@@ -235,7 +238,7 @@ export default function ForgotPassword() {
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Password reset failed',
+                title: t("Password reset failed"),
                 message: error.message,
             });
         } finally {
@@ -270,15 +273,13 @@ export default function ForgotPassword() {
                             color={appTheme === 'Dark' ? '#fff' : '#000'}
                         />
                     </View>
-                    <Text style={styles.heading}>Reset Password</Text>
-                    <Text style={styles.subHead}>
-                        Recover access to your secure dashboard
-                    </Text>
+                    <Text style={styles.heading}>{t("Reset Password")}</Text>
+                    <Text style={styles.subHead}>{t("Recover access to your secure dashboard")}</Text>
 
                     <View style={styles.formContainer}>
-                        <Text style={styles.label}>Email Address</Text>
+                        <Text style={styles.label}>{t("Email Address")}</Text>
                         <EmailInput
-                            placeholder="admin@example.com"
+                            placeholder={t("admin@example.com")}
                             styles={styles.inputField}
                             contentStyles={styles.inputFieldContent}
                             value={email}
@@ -297,10 +298,8 @@ export default function ForgotPassword() {
 
                         {otpSent && !resetToken && (
                             <>
-                                <Text style={styles.helperText}>
-                                    If this email is registered, a 6-digit code has been sent.
-                                </Text>
-                                <Text style={styles.label}>Verification Code</Text>
+                                <Text style={styles.helperText}>{t("If this email is registered, a 6-digit code has been sent.")}</Text>
+                                <Text style={styles.label}>{t("Verification Code")}</Text>
                                 <View style={styles.otpBoxes}>
                                     {otpDigits.map((digit, index) => (
                                         <TextInput
@@ -334,9 +333,7 @@ export default function ForgotPassword() {
                                     labelStyle={styles.buttonLabelStyle}
                                     onPress={verifyOtp}
                                     loading={verifyingOtp}
-                                    disabled={verifyingOtp || sendingOtp}>
-                                    Verify Code
-                                </Button>
+                                    disabled={verifyingOtp || sendingOtp}>{t("Verify Code")}</Button>
                             </>
                         )}
 
@@ -344,18 +341,16 @@ export default function ForgotPassword() {
                             <>
                                 <View style={styles.verifiedRow}>
                                     <Icon source="check-circle-outline" size={18} color="#00C850" />
-                                    <Text style={styles.verifiedText}>
-                                        Code verified. Choose a new password.
-                                    </Text>
+                                    <Text style={styles.verifiedText}>{t("Code verified. Choose a new password.")}</Text>
                                 </View>
-                                <Text style={styles.label}>New Password</Text>
+                                <Text style={styles.label}>{t("New Password")}</Text>
                                 <PasswordInput
                                     styles={styles.inputField}
                                     contentStyles={styles.inputFieldContent}
                                     value={newPassword}
                                     onChangeText={setNewPassword}
                                 />
-                                <Text style={styles.label}>Confirm New Password</Text>
+                                <Text style={styles.label}>{t("Confirm New Password")}</Text>
                                 <PasswordInput
                                     styles={styles.inputField}
                                     contentStyles={styles.inputFieldContent}
@@ -369,19 +364,14 @@ export default function ForgotPassword() {
                                     labelStyle={styles.buttonLabelStyle}
                                     onPress={resetPassword}
                                     loading={resettingPassword}
-                                    disabled={resettingPassword || !newPassword || !confirmPassword}>
-                                    Reset Password
-                                </Button>
+                                    disabled={resettingPassword || !newPassword || !confirmPassword}>{t("Reset Password")}</Button>
                             </>
                         ) : null}
 
-                        <Text style={styles.text}>
-                            Remember your password?{'  '}
+                        <Text style={styles.text}>{t("Remember your password?")}{'  '}
                             <Text
                                 style={styles.linkText}
-                                onPress={() => navigation.navigate('Login')}>
-                                Sign In
-                            </Text>
+                                onPress={() => navigation.navigate('Login')}>{t("Sign In")}</Text>
                         </Text>
                     </View>
                 </AnimatedScreen>

@@ -11,8 +11,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import ProfileSkeleton from '../skeleton/Profile';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BACKEND_URL } from '../utils/constants';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function ProfileScreen() {
+  const t = useTranslation();
     const {
         loading, loader, userData, refreshKey, refreshing, onRefresh, visitorData, orientation, setGradientColor, userDataToUpdate, setUserDataToUpdate, handleChange, appTheme, showToast, triggerDataRefresh
     } = useContext(MyContext);
@@ -77,13 +80,13 @@ export default function ProfileScreen() {
             setEmailOtpSent(true);
             showToast({
                 type: 'success',
-                title: 'Code sent',
+                title: t("Code sent"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Could not send code',
+                title: t("Could not send code"),
                 message: error.message,
             });
         } finally {
@@ -95,8 +98,8 @@ export default function ProfileScreen() {
         if (!/^\d{6}$/.test(emailOtp.trim())) {
             showToast({
                 type: 'error',
-                title: 'Invalid code',
-                message: 'Enter the 6-digit code sent to your email.',
+                title: t("Invalid code"),
+                message: t("Enter the 6-digit code sent to your email."),
             });
             return;
         }
@@ -126,13 +129,13 @@ export default function ProfileScreen() {
             triggerDataRefresh();
             showToast({
                 type: 'success',
-                title: 'Email verified',
+                title: t("Email verified"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Verification failed',
+                title: t("Verification failed"),
                 message: error.message,
             });
         } finally {
@@ -144,8 +147,8 @@ export default function ProfileScreen() {
         if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editedEmail)) {
             showToast({
                 type: 'error',
-                title: 'Invalid email',
-                message: 'Enter a valid new email address.',
+                title: t("Invalid email"),
+                message: t("Enter a valid new email address."),
             });
             return;
         }
@@ -175,13 +178,13 @@ export default function ProfileScreen() {
             setVerifiedEmailChangeFor('');
             showToast({
                 type: 'success',
-                title: 'Code sent',
+                title: t("Code sent"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Could not send code',
+                title: t("Could not send code"),
                 message: error.message,
             });
         } finally {
@@ -193,8 +196,8 @@ export default function ProfileScreen() {
         if (!/^\d{6}$/.test(emailChangeOtp.trim())) {
             showToast({
                 type: 'error',
-                title: 'Invalid code',
-                message: 'Enter the 6-digit code sent to your new email.',
+                title: t("Invalid code"),
+                message: t("Enter the 6-digit code sent to your new email."),
             });
             return;
         }
@@ -223,13 +226,13 @@ export default function ProfileScreen() {
             setEmailChangeOtp('');
             showToast({
                 type: 'success',
-                title: 'New email verified',
+                title: t("New email verified"),
                 message: data.message,
             });
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Verification failed',
+                title: t("Verification failed"),
                 message: error.message,
             });
         } finally {
@@ -270,8 +273,8 @@ export default function ProfileScreen() {
         if (isEmailChanged && !isEmailChangeVerified) {
             showToast({
                 type: 'error',
-                title: 'Email verification required',
-                message: 'Verify the new email address before updating your profile.',
+                title: t("Email verification required"),
+                message: t("Verify the new email address before updating your profile."),
             });
             return;
         }
@@ -308,8 +311,8 @@ export default function ProfileScreen() {
             <View style={styles.header}>
                 <IconButton icon="arrow-left" size={20} iconColor={styles.headerIconColor} onPress={() => navigation.goBack()} />
                 <View>
-                    <Text style={styles.headerTitle}>My Profile</Text>
-                    <Text style={styles.headerSubtitle}>Manage your profile details</Text>
+                    <Text style={styles.headerTitle}>{t("My Profile")}</Text>
+                    <Text style={styles.headerSubtitle}>{t("Manage your profile details")}</Text>
                 </View>
             </View>
 
@@ -336,14 +339,14 @@ export default function ProfileScreen() {
                         <Text style={styles.userName}>{userName}</Text>
                         <View style={styles.badgeContainer}>
                             <Icon source="shield-check" size={14} color="#fff" />
-                            <Text style={styles.badgeText}>Security Manager</Text>
+                            <Text style={styles.badgeText}>{t("Security Manager")}</Text>
                         </View>
                     </View>
 
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleContainer}>
                             <Icon source="circle" size={10} color="#1B7EDA" />
-                            <Text style={styles.sectionTitle}>Personal Information</Text>
+                            <Text style={styles.sectionTitle}>{t("Personal Information")}</Text>
                             <View style={styles.editIconContainer}>
                                 {loading ? (
                                     <ActivityIndicator size="small" color="#fff" />
@@ -361,7 +364,7 @@ export default function ProfileScreen() {
                         <View style={styles.infoItem}>
                             <View style={styles.nameContainer}>
                                 <View style={{ flex: 1, width: '48%' }}>
-                                    <Text style={styles.label}>First Name</Text>
+                                    <Text style={styles.label}>{t("First Name")}</Text>
                                     <View style={[styles.inputFieldWrapper, { borderColor: "#1E88E5" }]}>
                                         <Icon source="account-outline" size={20} color="#1E88E5" />
                                         <TextInput
@@ -372,7 +375,7 @@ export default function ProfileScreen() {
                                             ]}
                                             value={userDataToUpdate?.first_name || ''}
                                             onChangeText={(text) => handleChange("first_name")(text)}
-                                            placeholder="First Name"
+                                            placeholder={t("First Name")}
                                             placeholderTextColor={styles.placeholderColor}
                                             editable={isEditing}
                                             cursorColor="#fff"
@@ -382,7 +385,7 @@ export default function ProfileScreen() {
 
                                 {/* Last Name Field */}
                                 <View style={{ flex: 1, width: '48%' }}>
-                                    <Text style={styles.label}>Last Name</Text>
+                                    <Text style={styles.label}>{t("Last Name")}</Text>
                                     <View
                                         style={[
                                             styles.inputFieldWrapper, { backgroundColor: styles.inputBgColor, borderColor: "#26A69A" }
@@ -393,7 +396,7 @@ export default function ProfileScreen() {
                                             style={[styles.nativeInput, { color: styles.inputTextColor }]}
                                             value={userDataToUpdate?.last_name || ''}
                                             onChangeText={(text) => handleChange("last_name")(text)}
-                                            placeholder="Last Name"
+                                            placeholder={t("Last Name")}
                                             placeholderTextColor={styles.placeholderColor}
                                             editable={isEditing}
                                             cursorColor="#fff"
@@ -401,7 +404,7 @@ export default function ProfileScreen() {
                                     </View>
                                 </View>
                             </View>
-                            <Text style={[styles.label, { marginTop: 10 }]}>Email Address</Text>
+                            <Text style={[styles.label, { marginTop: 10 }]}>{t("Email Address")}</Text>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                 <View
                                     style={[
@@ -413,7 +416,7 @@ export default function ProfileScreen() {
                                     <TextInput
                                         style={[styles.nativeInput, { color: styles.inputTextColor }]}
                                         value={userDataToUpdate?.email || ''}
-                                        placeholder="Email Address"
+                                        placeholder={t("Email Address")}
                                         placeholderTextColor={styles.placeholderColor}
                                         keyboardType="email-address"
                                         editable={isEditing}
@@ -438,9 +441,7 @@ export default function ProfileScreen() {
                                 {isEditing && isEmailChangeVerified && (
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                         <Icon source="check-circle" size={18} color="#2E7D32" />
-                                        <Text style={{ color: '#2E7D32', fontWeight: '600', marginLeft: 4 }}>
-                                            Verified
-                                        </Text>
+                                        <Text style={{ color: '#2E7D32', fontWeight: '600', marginLeft: 4 }}>{t("Verified")}</Text>
                                     </View>
                                 )}
                                 {isEditing && !isEmailChanged && !isEmailVerified && savedEmail && (
@@ -461,9 +462,7 @@ export default function ProfileScreen() {
                                 {isEmailVerified ? (
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                         <Icon source="check-circle" size={18} color="#2E7D32" />
-                                        <Text style={{ color: '#2E7D32', fontWeight: '600', marginLeft: 6 }}>
-                                            Email verified
-                                        </Text>
+                                        <Text style={{ color: '#2E7D32', fontWeight: '600', marginLeft: 6 }}>{t("Email verified")}</Text>
                                     </View>
                                 ) : isEmailChanged ? (
                                     <>
@@ -479,7 +478,7 @@ export default function ProfileScreen() {
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
                                                 <TextInput
                                                     style={[styles.inputField, { flex: 1 }]}
-                                                    placeholder="Enter 6-digit code"
+                                                    placeholder={t("Enter 6-digit code")}
                                                     placeholderTextColor={styles.placeholderColor}
                                                     keyboardType="number-pad"
                                                     maxLength={6}
@@ -494,22 +493,18 @@ export default function ProfileScreen() {
                                                     textColor="#1B7EDA"
                                                     onPress={verifyProfileEmailChangeOtp}
                                                     loading={verifyingEmailChangeOtp}
-                                                    disabled={verifyingEmailChangeOtp || sendingEmailChangeOtp}>
-                                                    Confirm
-                                                </Button>
+                                                    disabled={verifyingEmailChangeOtp || sendingEmailChangeOtp}>{t("Confirm")}</Button>
                                             </View>
                                         )}
                                     </>
                                 ) : (
                                     <>
-                                        <Text style={{ color: styles.placeholderColor, fontSize: 13 }}>
-                                            This account email is not verified yet.
-                                        </Text>
+                                        <Text style={{ color: styles.placeholderColor, fontSize: 13 }}>{t("This account email is not verified yet.")}</Text>
                                         {emailOtpSent && (
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
                                                 <TextInput
                                                     style={[styles.inputField, { flex: 1 }]}
-                                                    placeholder="Enter 6-digit code"
+                                                    placeholder={t("Enter 6-digit code")}
                                                     placeholderTextColor={styles.placeholderColor}
                                                     keyboardType="number-pad"
                                                     maxLength={6}
@@ -524,22 +519,20 @@ export default function ProfileScreen() {
                                                     textColor="#1B7EDA"
                                                     onPress={verifyProfileEmailOtp}
                                                     loading={verifyingEmailOtp}
-                                                    disabled={verifyingEmailOtp || sendingEmailOtp}>
-                                                    Confirm
-                                                </Button>
+                                                    disabled={verifyingEmailOtp || sendingEmailOtp}>{t("Confirm")}</Button>
                                             </View>
                                         )}
                                     </>
                                 )}
                             </View>
-                            <Text style={[styles.label, { marginTop: 10 }]}>Phone Number</Text>
+                            <Text style={[styles.label, { marginTop: 10 }]}>{t("Phone Number")}</Text>
                             <View style={[styles.inputFieldWrapper, { borderColor: "#1E88E5", marginTop: 0 }]}>
                                 <Icon source="phone-outline" size={20} color="#1E88E5" />
                                 <TextInput
                                     style={[styles.nativeInput, { color: styles.inputTextColor }]}
                                     value={userDataToUpdate?.phone_no != null ? String(userDataToUpdate.phone_no) : ''}
                                     onChangeText={(text) => handleChange("phone_no")(text)}
-                                    placeholder="Phone Number"
+                                    placeholder={t("Phone Number")}
                                     placeholderTextColor={styles.placeholderColor}
                                     keyboardType="numeric"
                                     editable={isEditing}
@@ -551,9 +544,7 @@ export default function ProfileScreen() {
                                     mode="contained"
                                     icon="content-save-outline"
                                     style={{ marginTop: 10, borderRadius: 10 }}
-                                    onPress={handleSave}>
-                                    Update
-                                </Button>
+                                    onPress={handleSave}>{t("Update")}</Button>
                             )}
                         </View>
                     </View>
@@ -561,7 +552,7 @@ export default function ProfileScreen() {
                     <View style={styles.statsContainer}>
                         <View style={styles.statsTitleContainer}>
                             <Icon source="circle" size={10} color="#35A375" />
-                            <Text style={styles.statsTitle}>Performance Stats</Text>
+                            <Text style={styles.statsTitle}>{t("Performance Stats")}</Text>
                             <View style={styles.editIconContainer}>
                                 <Icon source="seal-variant" size={18} color="#43A047" />
                             </View>
@@ -575,8 +566,8 @@ export default function ProfileScreen() {
                             >
                                 <View style={[styles.statIcon, { backgroundColor: "#428846" }]}></View>
                                 <Text style={styles.statNumber}>{thisMonthVisitors}</Text>
-                                <Text style={styles.statLabel}>Visitors Registered</Text>
-                                <Text style={styles.statSubLabel}>📈 This month</Text>
+                                <Text style={styles.statLabel}>{t("Visitors Registered")}</Text>
+                                <Text style={styles.statSubLabel}>{t("📈 This month")}</Text>
                             </LinearGradient>
                             <LinearGradient
                                 colors={['#1D85E2', '#0D49A4']}
@@ -586,8 +577,8 @@ export default function ProfileScreen() {
                             >
                                 <View style={[styles.statIcon, { backgroundColor: "#2C72C4" }]}></View>
                                 <Text style={styles.statNumber}>{daysActive}</Text>
-                                <Text style={styles.statLabel}>Days Active</Text>
-                                <Text style={styles.statSubLabel}>📅 Since joining</Text>
+                                <Text style={styles.statLabel}>{t("Days Active")}</Text>
+                                <Text style={styles.statSubLabel}>{t("📅 Since joining")}</Text>
                             </LinearGradient>
                         </View>
                     </View>
@@ -597,9 +588,7 @@ export default function ProfileScreen() {
                         buttonColor="#D32F2F"
                         textColor="#FFFFFF"
                         style={{ marginTop: 12, marginBottom: 12, borderRadius: 10 }}
-                        onPress={() => setLogoutVisible(true)}>
-                        Logout
-                    </Button>
+                        onPress={() => setLogoutVisible(true)}>{t("Logout")}</Button>
                 </AnimatedScreen>
             </ScrollView>
             <LogoutModal

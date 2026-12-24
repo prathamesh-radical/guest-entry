@@ -2,8 +2,11 @@ import React, { useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Modal, Portal, Button, Icon, Divider } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 const FinalDeleteConfirmationModal = ({ visible, onDismiss, onConfirm, loading }) => {
+  const t = useTranslation();
     const { appTheme } = useContext(MyContext);
     const confirmStyles = getStyles(appTheme);
 
@@ -21,22 +24,20 @@ const FinalDeleteConfirmationModal = ({ visible, onDismiss, onConfirm, loading }
                             <Icon source="alert-circle-outline" size={45} color="#FF5252" />
                         </View>
 
-                        <Text style={confirmStyles.title}>Are you absolutely sure?</Text>
+                        <Text style={confirmStyles.title}>{t("Are you absolutely sure?")}</Text>
                         
                         <View style={confirmStyles.warningBox}>
-                            <Text style={confirmStyles.warningText}>
-                                This action is irreversible. All your visitors data, settings, and profile information will be deleted forever.
-                            </Text>
+                            <Text style={confirmStyles.warningText}>{t("This action is irreversible. All your visitors data, settings, and profile information will be deleted forever.")}</Text>
                         </View>
 
                         <View style={confirmStyles.detailsContainer}>
                             <View style={confirmStyles.bulletItem}>
                                 <Icon source="close-circle-outline" size={18} color="#FF8A80" />
-                                <Text style={confirmStyles.detailText}>You will lose access to this account immediately.</Text>
+                                <Text style={confirmStyles.detailText}>{t("You will lose access to this account immediately.")}</Text>
                             </View>
                             <View style={confirmStyles.bulletItem}>
                                 <Icon source="close-circle-outline" size={18} color="#FF8A80" />
-                                <Text style={confirmStyles.detailText}>All history and reports will be wiped out.</Text>
+                                <Text style={confirmStyles.detailText}>{t("All history and reports will be wiped out.")}</Text>
                             </View>
                         </View>
 
@@ -48,18 +49,14 @@ const FinalDeleteConfirmationModal = ({ visible, onDismiss, onConfirm, loading }
                                 onPress={onDismiss} 
                                 style={confirmStyles.cancelBtn}
                                 labelStyle={{ color: confirmStyles.cancelBtnText.color }}
-                            >
-                                No, Keep Account
-                            </Button>
+                            >{t("No, Keep Account")}</Button>
                             <Button 
                                 mode="contained" 
                                 loading={loading}
                                 onPress={onConfirm} 
                                 style={confirmStyles.deleteBtn}
                                 labelStyle={{ fontWeight: 'bold', color: '#fff' }}
-                            >
-                                Yes, Delete
-                            </Button>
+                            >{t("Yes, Delete")}</Button>
                         </View>
                     </View>
                 </ScrollView>

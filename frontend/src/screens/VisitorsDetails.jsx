@@ -11,8 +11,11 @@ import { Styles } from '../styles/VisitorsDetails';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import LinearGradient from 'react-native-linear-gradient';
 import VisitorsSkeleton from '../skeleton/Visitors';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function VisitorsDetails() {
+  const t = useTranslation();
     const {
         visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme, loader
     } = useContext(MyContext);
@@ -174,7 +177,7 @@ export default function VisitorsDetails() {
                 />
                 <View>
                     <Text style={styles.headerTitle}>{username}</Text>
-                    <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
+                    <Text style={styles.headerSubtitle}>{t("Comprehensive visitor management")}</Text>
                 </View>
             </View>
 
@@ -194,7 +197,7 @@ export default function VisitorsDetails() {
                         <View style={styles.filterHeader}>
                             <View style={styles.filterTitleContainer}>
                                 <View style={styles.blueDot} />
-                                <Text style={styles.filterTitle}>Filter & Search</Text>
+                                <Text style={styles.filterTitle}>{t("Filter & Search")}</Text>
                             </View>
                         </View>
 
@@ -203,7 +206,7 @@ export default function VisitorsDetails() {
                                 <View style={styles.searchRow}>
                                     <View style={styles.searchContainer}>
                                         <Searchbar
-                                            placeholder="Search visitors..."
+                                            placeholder={t("Search visitors...")}
                                             placeholderTextColor={styles.filterPlaceholder.color}
                                             iconColor={styles.filterPlaceholder.color}
                                             clearIcon="close"
@@ -223,7 +226,7 @@ export default function VisitorsDetails() {
                                         {selected ? (
                                             <Text style={styles.selectedDate}>{formatDate(selected)}</Text>
                                         ) : (
-                                            <Text style={styles.filterPlaceholder}>Filter by date</Text>
+                                            <Text style={styles.filterPlaceholder}>{t("Filter by date")}</Text>
                                         )}
                                     </View>
                                     {selected && <IconButton icon="close" size={10} iconColor='red' mode='outlined' style={styles.closeBtn} onPress={() => setSelected(null)} />}
@@ -238,7 +241,7 @@ export default function VisitorsDetails() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Total</Text>
+                                    <Text style={styles.statLabel}>{t("Total")}</Text>
                                     <Text style={styles.statValue}>{totalVisitors}</Text>
                                 </View>
                                 <IconButton icon="trending-up" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -250,7 +253,7 @@ export default function VisitorsDetails() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Active</Text>
+                                    <Text style={styles.statLabel}>{t("Active")}</Text>
                                     <Text style={styles.statValue}>{TotalActive}</Text>
                                 </View>
                                 <IconButton icon="account-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -262,7 +265,7 @@ export default function VisitorsDetails() {
                                 style={styles.statsContainer}
                             >
                                 <View style={styles.statContent}>
-                                    <Text style={styles.statLabel}>Departed</Text>
+                                    <Text style={styles.statLabel}>{t("Departed")}</Text>
                                     <Text style={styles.statValue}>{TotalDeparted}</Text>
                                 </View>
                                 <IconButton icon="clock-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -274,15 +277,14 @@ export default function VisitorsDetails() {
                     <View style={styles.listSection}>
                         {filteredData.length === 0 ? (
                             <View style={styles.noDataContainer}>
-                                <Text style={styles.noDataText}>No visitor records found.</Text>
+                                <Text style={styles.noDataText}>{t("No visitor records found.")}</Text>
                             </View>
                         ) : (
                             filteredData.map((visitor, index) => (
                                 <View key={visitor.id} style={styles.visitorCard}>
                                     <View style={styles.cardHeader}>
                                         <View style={styles.cardHeaderLeft}>
-                                            <Text style={styles.visitorNumber}>
-                                                #{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
+                                            <Text style={styles.visitorNumber}>{t("#")}{sortDirection.sno === 'ascending' ? filteredData.length - index : index + 1}
                                             </Text>
                                             <Text style={styles.visitorName}>
                                                 {visitor.person_to_meet}
@@ -308,7 +310,7 @@ export default function VisitorsDetails() {
                                         <View style={styles.infoRow}>
                                             <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
                                             <Text style={styles.infoText}>
-                                                {visitor.apartment_name} - Flat {visitor.flat_no}, Floor {visitor.floor_no}
+                                                {visitor.apartment_name}{t("- Flat")}{visitor.flat_no}{t(", Floor")}{visitor.floor_no}
                                             </Text>
                                         </View>
                                     </View>

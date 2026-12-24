@@ -12,8 +12,11 @@ import { formatDate, formatDateTime } from '../utils/formatData';
 import LinearGradient from 'react-native-linear-gradient';
 import AlertModal from '../ui/modal/AlertModal';
 import VisitorsSkeleton from '../skeleton/Visitors';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function Visitors() {
+  const t = useTranslation();
     const {
         visitorData: data, refreshing, onRefresh, orientation, selected, setSelected, setGradientColor, appTheme, moveVisitorToTrash, showToast, visitorTrashData, loader
     } = useContext(MyContext);
@@ -206,8 +209,8 @@ export default function Visitors() {
             if (successCount > 0) {
                 showToast({
                     type: 'success',
-                    title: 'Visitors Deleted',
-                    message: `${successCount} visitor(s) moved to trash.`,
+                    title: t("Visitors Deleted"),
+                    message: t('{count} visitor(s) moved to trash.', { count: successCount }),
                 });
                 setShowBulkDeleteAlert(false);
                 setSelectedIds(new Set());
@@ -215,15 +218,15 @@ export default function Visitors() {
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to delete visitors',
+                    title: t("Error"),
+                    message: t("Failed to delete visitors"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to delete visitors',
+                title: t("Error"),
+                message: t("Failed to delete visitors"),
             });
         }
     };
@@ -233,11 +236,11 @@ export default function Visitors() {
 
     const totalVisitors = filteredData.length;
 
-    let message = 'No visitor found.';
+    let message = t('No visitor found.');
     if (searchQuery) {
-        message = 'No visitor match your search.';
+        message = t('No visitor match your search.');
     } else if (selected && filteredData.length === 0) {
-        message = 'No visitor found for the selected date.';
+        message = t('No visitor found for the selected date.');
     }
 
     const handleConfirmDelete = async () => {
@@ -247,24 +250,26 @@ export default function Visitors() {
                 if (result) {
                     showToast({
                         type: 'success',
-                        title: 'Visitor Moved to Trash',
-                        message: `${selectedVisitor.first_name} ${selectedVisitor.last_name} has been moved to trash.`,
+                        title: t("Visitor Moved to Trash"),
+                        message: t('{name} has been moved to trash.', {
+                            name: `${selectedVisitor.first_name} ${selectedVisitor.last_name}`,
+                        }),
                     });
                     setShowAlert(false);
                     setSelectedVisitor(null);
                 } else {
                     showToast({
                         type: 'error',
-                        title: 'Error',
-                        message: 'Failed to move visitor to trash',
+                        title: t("Error"),
+                        message: t("Failed to move visitor to trash"),
                     });
                 }
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to move visitor to trash',
+                title: t("Error"),
+                message: t("Failed to move visitor to trash"),
             });
         }
     };
@@ -288,7 +293,7 @@ export default function Visitors() {
                                     setSelectedIds(new Set());
                                 }}
                             />
-                            <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+                            <Text style={styles.headerTitle}>{selectedIds.size}{t("selected")}</Text>
                         </View>
                         <View style={styles.btnContainer}>
                             <TouchableOpacity onPress={toggleSelectAll}>
@@ -311,8 +316,8 @@ export default function Visitors() {
                             iconColor={appTheme === "Dark" ? "#fff" : "#000"}
                         />
                         <View>
-                            <Text style={styles.headerTitle}>Visitor Records</Text>
-                            <Text style={styles.headerSubtitle}>Comprehensive visitor management</Text>
+                            <Text style={styles.headerTitle}>{t("Visitor Records")}</Text>
+                            <Text style={styles.headerSubtitle}>{t("Comprehensive visitor management")}</Text>
                         </View>
                     </>
                 )}
@@ -333,14 +338,14 @@ export default function Visitors() {
                 <View style={styles.filterSection}>
                     <View style={styles.sectionTitleContainer}>
                         <Icon source="circle" size={10} color="#23A0EE" />
-                        <Text style={styles.sectionTitle}>Filter & Search</Text>
+                        <Text style={styles.sectionTitle}>{t("Filter & Search")}</Text>
                     </View>
                     <View style={styles.filterMainContainer}>
                         <View style={styles.filterSubContainer}>
                             <View style={styles.searchRow}>
                                 <View style={styles.searchContainer}>
                                     <Searchbar
-                                        placeholder="Search visitors..."
+                                        placeholder={t("Search visitors...")}
                                         placeholderTextColor="#888"
                                         iconColor="#888"
                                         clearIcon="close"
@@ -360,7 +365,7 @@ export default function Visitors() {
                                     {selected ? (
                                         <Text style={styles.selectedDate}>{formatDate(selected)}</Text>
                                     ) : (
-                                        <Text style={styles.filterPlaceholder}>Filter by date</Text>
+                                        <Text style={styles.filterPlaceholder}>{t("Filter by date")}</Text>
                                     )}
                                 </View>
                                 {selected && (
@@ -385,7 +390,7 @@ export default function Visitors() {
                             style={styles.statsContainer}
                         >
                             <View style={styles.statContent}>
-                                <Text style={styles.statLabel}>Total</Text>
+                                <Text style={styles.statLabel}>{t("Total")}</Text>
                                 <Text style={styles.statValue}>{totalVisitors}</Text>
                             </View>
                             <IconButton icon="trending-up" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -397,7 +402,7 @@ export default function Visitors() {
                             style={styles.statsContainer}
                         >
                             <View style={styles.statContent}>
-                                <Text style={styles.statLabel}>Active</Text>
+                                <Text style={styles.statLabel}>{t("Active")}</Text>
                                 <Text style={styles.statValue}>{TotalActive}</Text>
                             </View>
                             <IconButton icon="account-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -409,7 +414,7 @@ export default function Visitors() {
                             style={styles.statsContainer}
                         >
                             <View style={styles.statContent}>
-                                <Text style={styles.statLabel}>Departed</Text>
+                                <Text style={styles.statLabel}>{t("Departed")}</Text>
                                 <Text style={styles.statValue}>{TotalDeparted}</Text>
                             </View>
                             <IconButton icon="clock-outline" size={20} iconColor="#fff" style={styles.statIcon} />
@@ -462,8 +467,7 @@ export default function Visitors() {
                                     <View>
                                         <View style={styles.cardHeader}>
                                             <View style={styles.cardHeaderLeft}>
-                                                <Text style={styles.visitorNumber}>
-                                                    #{index + 1}
+                                                <Text style={styles.visitorNumber}>{t("#")}{index + 1}
                                                 </Text>
                                                 <Text style={styles.visitorName}>
                                                     {item.first_name} {item.last_name}
@@ -507,13 +511,13 @@ export default function Visitors() {
 
                                             <View style={styles.infoRow}>
                                                 <IconButton icon="account-group" size={16} iconColor="#43A047" style={styles.infoIcon} />
-                                                <Text style={styles.infoText}>Meeting: {item.person_to_meet}</Text>
+                                                <Text style={styles.infoText}>{t("Meeting:")}{item.person_to_meet}</Text>
                                             </View>
 
                                             <View style={styles.infoRow}>
                                                 <IconButton icon="map-marker" size={16} iconColor="#F9A825" style={styles.infoIcon} />
                                                 <Text style={styles.infoText}>
-                                                    {item.apartment_name} - Flat {item.flat_no}, Floor {item.floor_no}
+                                                    {item.apartment_name}{t("- Flat")}{item.flat_no}{t(", Floor")}{item.floor_no}
                                                 </Text>
                                             </View>
 
@@ -545,8 +549,10 @@ export default function Visitors() {
                 )}
                 <AlertModal
                     visible={showAlert}
-                    title="Move to Trash?"
-                    message={`Are you sure you want to move ${selectedVisitor?.first_name} ${selectedVisitor?.last_name} to trash? You can restore it later.`}
+                    title={t("Move to Trash?")}
+                    message={t('Are you sure you want to move {name} to trash? You can restore it later.', {
+                        name: `${selectedVisitor?.first_name || ''} ${selectedVisitor?.last_name || ''}`.trim(),
+                    })}
                     onConfirm={handleConfirmDelete}
                     onCancel={() => {
                         setShowAlert(false);
@@ -555,8 +561,8 @@ export default function Visitors() {
                 />
                 <AlertModal
                     visible={showBulkDeleteAlert}
-                    title="Delete Visitors?"
-                    message={`${selectedIds.size} visitor(s) will be moved to trash. You can restore them later.`}
+                    title={t("Delete Visitors?")}
+                    message={t('{count} visitor(s) will be moved to trash. You can restore them later.', { count: selectedIds.size })}
                     onConfirm={handleBulkDelete}
                     onCancel={() => setShowBulkDeleteAlert(false)}
                 />

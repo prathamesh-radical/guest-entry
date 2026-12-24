@@ -6,8 +6,11 @@ import { MyContext } from '../context/ContextProvider';
 import { themeColors } from '../styles/Dashboard';
 import LogoutModal from './LogoutModal';
 import useFunctions from '../hooks/useFunctions';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 const MenuItem = ({ visible, onClose, logoutVisible, setLogoutVisible }) => {
+  const t = useTranslation();
   const { appTheme } = useContext(MyContext);
   const { handleLogoutAction } = useFunctions();
   const navigation = useNavigation();
@@ -49,12 +52,12 @@ const MenuItem = ({ visible, onClose, logoutVisible, setLogoutVisible }) => {
               >
                 <ActionItem
                   icon="trash-can-outline"
-                  title="Trash"
+                  title={t("Trash")}
                   onPress={() => handleNavigation('Trash')}
                 />
                 <ActionItem
                   icon="cog-outline"
-                  title="Settings"
+                  title={t("Settings")}
                   onPress={() => handleNavigation('Settings')}
                 />
 
@@ -63,7 +66,7 @@ const MenuItem = ({ visible, onClose, logoutVisible, setLogoutVisible }) => {
                 <ActionItem
                   icon="power"
                   color={'red'}
-                  title="Logout"
+                  title={t("Logout")}
                   onPress={() => {
                     onClose();
                     setLogoutVisible(true);

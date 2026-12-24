@@ -2,8 +2,11 @@ import React, { useContext, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Modal, Portal, Button, IconButton, Icon } from 'react-native-paper';
 import { MyContext } from '../context/ContextProvider';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
+  const t = useTranslation();
     const { verifyPassword, handleChange, appTheme } = useContext(MyContext);
     const [secureText, setSecureText] = useState({ pass: true, confirm: true });
     const modalStyles = getStyles(appTheme);
@@ -38,20 +41,18 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                             <Icon source="shield-key-outline" size={40} color="#1E88E5" />
                         </View>
 
-                        <Text style={modalStyles.title}>Security Verification</Text>
-                        <Text style={modalStyles.subtitle}>
-                            To continue with account deletion, please verify your identity by entering your password.
-                        </Text>
+                        <Text style={modalStyles.title}>{t("Security Verification")}</Text>
+                        <Text style={modalStyles.subtitle}>{t("To continue with account deletion, please verify your identity by entering your password.")}</Text>
 
                         <View style={modalStyles.form}>
-                            <Text style={modalStyles.label}>Current Password</Text>
+                            <Text style={modalStyles.label}>{t("Current Password")}</Text>
                             <View style={modalStyles.inputWrapper}>
                                 <Icon source="lock-outline" size={20} color="#1E88E5" />
                                 <TextInput
                                     style={modalStyles.input}
                                     value={verifyPassword?.password || ''}
                                     onChangeText={(val) => handleChange('password')(val)}
-                                    placeholder="Enter password"
+                                    placeholder={t("Enter password")}
                                     placeholderTextColor={modalStyles.input.placeholderTextColor}
                                     secureTextEntry={secureText.pass}
                                     cursorColor={modalStyles.input.color}
@@ -64,14 +65,14 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                                 />
                             </View>
 
-                            <Text style={[modalStyles.label, { marginTop: 15 }]}>Confirm Password</Text>
+                            <Text style={[modalStyles.label, { marginTop: 15 }]}>{t("Confirm Password")}</Text>
                             <View style={modalStyles.inputWrapper}>
                                 <Icon source="lock-check-outline" size={20} color="#26A69A" />
                                 <TextInput
                                     style={modalStyles.input}
                                     value={verifyPassword?.confirmPassword || ''}
                                     onChangeText={(val) => handleChange('confirmPassword')(val)}
-                                    placeholder="Confirm password"
+                                    placeholder={t("Confirm password")}
                                     placeholderTextColor={modalStyles.input.placeholderTextColor}
                                     secureTextEntry={secureText.confirm}
                                     cursorColor={modalStyles.input.color}
@@ -91,9 +92,7 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                                 onPress={handleClose}
                                 textColor={modalStyles.cancelBtnText.color}
                                 style={modalStyles.btn}
-                            >
-                                Cancel
-                            </Button>
+                            >{t("Cancel")}</Button>
                             <Button
                                 mode="contained"
                                 loading={loading}
@@ -101,9 +100,7 @@ const DeleteAccountModal = ({ visible, onDismiss, onConfirm, loading }) => {
                                 style={modalStyles.verifyBtn}
                                 disabled={!verifyPassword?.password || !verifyPassword?.confirmPassword || loading}
                                 labelStyle={{ fontWeight: 'bold', color: '#fff' }}
-                            >
-                                Verify Identity
-                            </Button>
+                            >{t("Verify Identity")}</Button>
                         </View>
                     </ScrollView>
                 </KeyboardAvoidingView>

@@ -8,8 +8,11 @@ import { Styles } from '../styles/TrashPage';
 import { AnimatedScreen } from '../components/AnimatedScreen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import AlertModal from '../ui/modal/AlertModal';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function TrashPage() {
+  const t = useTranslation();
     const {
         refreshing, refreshKey, onRefresh, orientation, setGradientColor, appTheme, trashData, restoreApartmentFromTrash, permanentlyDeleteFromTrash, emptyTrash, flatTrashData, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, emptyFlatTrash, visitorTrashData, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, emptyVisitorTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash, showToast
     } = useContext(MyContext);
@@ -120,8 +123,8 @@ export default function TrashPage() {
 
                 showToast({
                     type: 'success',
-                    title: `${typeLabel} Restored`,
-                    message: `${itemName} has been restored successfully.`,
+                    title: t('{type} Restored', { type: t(typeLabel) }),
+                    message: t('{name} has been restored successfully.', { name: itemName }),
                 });
                 setShowAlert(false);
                 setSelectedTrashItem(null);
@@ -129,15 +132,15 @@ export default function TrashPage() {
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to restore item',
+                    title: t("Error"),
+                    message: t("Failed to restore item"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to restore item',
+                title: t("Error"),
+                message: t("Failed to restore item"),
             });
         }
     };
@@ -160,8 +163,8 @@ export default function TrashPage() {
 
                 showToast({
                     type: 'success',
-                    title: 'Permanently Deleted',
-                    message: `${itemName} has been permanently deleted.`,
+                    title: t("Permanently Deleted"),
+                    message: t('{name} has been permanently deleted.', { name: itemName }),
                 });
                 setShowAlert(false);
                 setSelectedTrashItem(null);
@@ -169,15 +172,15 @@ export default function TrashPage() {
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to delete item',
+                    title: t("Error"),
+                    message: t("Failed to delete item"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to delete item',
+                title: t("Error"),
+                message: t("Failed to delete item"),
             });
         }
     };
@@ -201,23 +204,23 @@ export default function TrashPage() {
 
                 showToast({
                     type: 'success',
-                    title: 'Trash Emptied',
-                    message: `All deleted ${trashType} have been permanently removed.`,
+                    title: t("Trash Emptied"),
+                    message: t('All deleted {type} have been permanently removed.', { type: t(trashType) }),
                 });
                 setShowEmptyTrashAlert(false);
                 setEmptyTrashType(null);
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to empty trash',
+                    title: t("Error"),
+                    message: t("Failed to empty trash"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to empty trash',
+                title: t("Error"),
+                message: t("Failed to empty trash"),
             });
         }
     };
@@ -253,8 +256,11 @@ export default function TrashPage() {
             if (successCount > 0) {
                 showToast({
                     type: 'success',
-                    title: `${getTypeLabel()}s Restored`,
-                    message: `${successCount} ${getTypeLabel().toLowerCase()}(s) restored successfully.`,
+                    title: t('{type} Restored', { type: t(`${getTypeLabel()}s`) }),
+                    message: t('{count} {type} restored successfully.', {
+                        count: successCount,
+                        type: t(`${getTypeLabel()}s`),
+                    }),
                 });
                 setShowBulkRestoreAlert(false);
                 setSelectedIds(new Set());
@@ -262,15 +268,15 @@ export default function TrashPage() {
             } else {
                 showToast({
                     type: 'error',
-                    title: 'Error',
-                    message: 'Failed to restore items',
+                    title: t("Error"),
+                    message: t("Failed to restore items"),
                 });
             }
         } catch (error) {
             showToast({
                 type: 'error',
-                title: 'Error',
-                message: 'Failed to restore items',
+                title: t("Error"),
+                message: t("Failed to restore items"),
             });
         }
     };
@@ -291,17 +297,20 @@ export default function TrashPage() {
             if (result) {
                 showToast({
                     type: 'success',
-                    title: `${getTypeLabel()}s Deleted`,
-                    message: `${idsToDelete.length} ${getTypeLabel().toLowerCase()}(s) permanently deleted.`,
+                    title: t('{type} Deleted', { type: t(`${getTypeLabel()}s`) }),
+                    message: t('{count} {type} permanently deleted.', {
+                        count: idsToDelete.length,
+                        type: t(`${getTypeLabel()}s`),
+                    }),
                 });
                 setShowBulkDeleteAlert(false);
                 setSelectedIds(new Set());
                 setIsBulkMode(false);
             } else {
-                showToast({ type: 'error', title: 'Error', message: 'Failed to delete items' });
+                showToast({ type: 'error', title: t("Error"), message: t("Failed to delete items") });
             }
         } catch (error) {
-            showToast({ type: 'error', title: 'Error', message: 'Failed to delete items' });
+            showToast({ type: 'error', title: t("Error"), message: t("Failed to delete items") });
         }
     };
 
@@ -356,7 +365,7 @@ export default function TrashPage() {
                                             />
                                         )}
                                         <View style={styles.numberBadge}>
-                                            <Text style={styles.badgeText}>#{index + 1}</Text>
+                                            <Text style={styles.badgeText}>{t("#")}{index + 1}</Text>
                                         </View>
                                         <Text style={styles.cardTitle}>{item.apartment_name}</Text>
                                     </View>
@@ -367,9 +376,8 @@ export default function TrashPage() {
                                     )}
                                     <View style={styles.cardDetails}>
                                         <View style={styles.cardContent}>
-                                            <Text style={styles.cardDate}>{item.total_floors || 0} Floors</Text>
-                                            <Text style={styles.cardDate}>
-                                                Deleted: {getDeletedDate(item.deletedAt)}
+                                            <Text style={styles.cardDate}>{item.total_floors || 0}{t("Floors")}</Text>
+                                            <Text style={styles.cardDate}>{t("Deleted:")}{getDeletedDate(item.deletedAt)}
                                             </Text>
                                         </View>
                                         {!isBulkMode && (
@@ -405,8 +413,8 @@ export default function TrashPage() {
             ) : (
                 <View style={styles.emptyContainer}>
                     <Icon name="trash-can-outline" size={64} color={appTheme === "Dark" ? "#555" : "#ccc"} />
-                    <Text style={styles.emptyText}>No Deleted Apartments</Text>
-                    <Text style={styles.emptySubText}>Deleted apartments will appear here</Text>
+                    <Text style={styles.emptyText}>{t("No Deleted Apartments")}</Text>
+                    <Text style={styles.emptySubText}>{t("Deleted apartments will appear here")}</Text>
                 </View>
             )}
         </>
@@ -449,7 +457,7 @@ export default function TrashPage() {
                                             />
                                         )}
                                         <View style={styles.numberBadge}>
-                                            <Text style={styles.badgeText}>#{index + 1}</Text>
+                                            <Text style={styles.badgeText}>{t("#")}{index + 1}</Text>
                                         </View>
                                         <Text style={styles.cardTitle}>
                                             {item.first_name} {item.last_name}
@@ -462,10 +470,9 @@ export default function TrashPage() {
                                     )}
                                     <View style={styles.cardDetails}>
                                         <View style={styles.cardContent}>
-                                            <Text style={styles.cardDate}>Flat {item.flat_no}, Floor {item.floor_no}</Text>
+                                            <Text style={styles.cardDate}>{t("Flat")}{item.flat_no}{t(", Floor")}{item.floor_no}</Text>
                                             <Text style={styles.cardDate}>{item.apartment_name}</Text>
-                                            <Text style={styles.cardDate}>
-                                                Deleted: {getDeletedDate(item.deletedAt)}
+                                            <Text style={styles.cardDate}>{t("Deleted:")}{getDeletedDate(item.deletedAt)}
                                             </Text>
                                         </View>
                                         {!isBulkMode && (
@@ -501,8 +508,8 @@ export default function TrashPage() {
             ) : (
                 <View style={styles.emptyContainer}>
                     <Icon name="trash-can-outline" size={64} color={appTheme === "Dark" ? "#555" : "#ccc"} />
-                    <Text style={styles.emptyText}>No Deleted Flats</Text>
-                    <Text style={styles.emptySubText}>Deleted flats will appear here</Text>
+                    <Text style={styles.emptyText}>{t("No Deleted Flats")}</Text>
+                    <Text style={styles.emptySubText}>{t("Deleted flats will appear here")}</Text>
                 </View>
             )}
         </>
@@ -545,7 +552,7 @@ export default function TrashPage() {
                                             />
                                         )}
                                         <View style={styles.numberBadge}>
-                                            <Text style={styles.badgeText}>#{index + 1}</Text>
+                                            <Text style={styles.badgeText}>{t("#")}{index + 1}</Text>
                                         </View>
                                         <Text style={styles.cardTitle}>
                                             {item.first_name} {item.last_name}
@@ -561,10 +568,9 @@ export default function TrashPage() {
                                             <Text style={styles.cardDate}>{item.phone_no}</Text>
                                             <Text style={styles.cardDate}>{item.address}</Text>
                                             <Text style={styles.cardDate}>
-                                                {item.apartment_name} - Flat {item.flat_no}
+                                                {item.apartment_name}{t("- Flat")}{item.flat_no}
                                             </Text>
-                                            <Text style={styles.cardDate}>
-                                                Deleted: {getDeletedDate(item.deletedAt)}
+                                            <Text style={styles.cardDate}>{t("Deleted:")}{getDeletedDate(item.deletedAt)}
                                             </Text>
                                         </View>
                                         {!isBulkMode && (
@@ -600,8 +606,8 @@ export default function TrashPage() {
             ) : (
                 <View style={styles.emptyContainer}>
                     <Icon name="trash-can-outline" size={64} color={appTheme === "Dark" ? "#555" : "#ccc"} />
-                    <Text style={styles.emptyText}>No Deleted Visitors</Text>
-                    <Text style={styles.emptySubText}>Deleted visitors will appear here</Text>
+                    <Text style={styles.emptyText}>{t("No Deleted Visitors")}</Text>
+                    <Text style={styles.emptySubText}>{t("Deleted visitors will appear here")}</Text>
                 </View>
             )}
         </>
@@ -624,7 +630,7 @@ export default function TrashPage() {
                                     setSelectedIds(new Set());
                                 }}
                             />
-                            <Text style={styles.headerTitle}>{selectedIds.size} selected</Text>
+                            <Text style={styles.headerTitle}>{selectedIds.size}{t("selected")}</Text>
                         </View>
                         <View style={styles.btnContainer}>
                             <TouchableOpacity onPress={toggleSelectAll}>
@@ -650,8 +656,8 @@ export default function TrashPage() {
                             iconColor={appTheme === "Dark" ? "#fff" : "#000"}
                         />
                         <View>
-                            <Text style={styles.headerTitle}>Trash</Text>
-                            <Text style={styles.headerSubtitle}>Restore or permanently delete items</Text>
+                            <Text style={styles.headerTitle}>{t("Trash")}</Text>
+                            <Text style={styles.headerSubtitle}>{t("Restore or permanently delete items")}</Text>
                         </View>
                     </>
                 )}
@@ -669,9 +675,7 @@ export default function TrashPage() {
                     <Text style={[
                         styles.tabButtonText,
                         activeTab === 'apartments' && styles.activeTabButtonText
-                    ]}>
-                        Apartments ({trashData?.length || 0})
-                    </Text>
+                    ]}>{t("Apartments (")}{trashData?.length || 0}{t(")")}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -685,9 +689,7 @@ export default function TrashPage() {
                     <Text style={[
                         styles.tabButtonText,
                         activeTab === 'flats' && styles.activeTabButtonText
-                    ]}>
-                        Flats ({flatTrashData?.length || 0})
-                    </Text>
+                    ]}>{t("Flats (")}{flatTrashData?.length || 0}{t(")")}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -701,9 +703,7 @@ export default function TrashPage() {
                     <Text style={[
                         styles.tabButtonText,
                         activeTab === 'visitors' && styles.activeTabButtonText
-                    ]}>
-                        Visitors ({visitorTrashData?.length || 0})
-                    </Text>
+                    ]}>{t("Visitors (")}{visitorTrashData?.length || 0}{t(")")}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -729,10 +729,14 @@ export default function TrashPage() {
             {/* Restore/Delete Alert (single item) */}
             <AlertModal
                 visible={showAlert}
-                title={alertAction === 'restore' ? 'Restore Item?' : 'Permanently Delete?'}
+                title={t(alertAction === 'restore' ? 'Restore Item?' : 'Permanently Delete?')}
                 message={alertAction === 'restore'
-                    ? `Are you sure you want to restore this ${activeTab === 'apartments' ? 'apartment' : activeTab === 'flats' ? 'flat' : 'visitor'}?`
-                    : `This will permanently delete this ${activeTab === 'apartments' ? 'apartment' : activeTab === 'flats' ? 'flat' : 'visitor'}. This action cannot be undone.`
+                    ? t('Are you sure you want to restore this {type}?', {
+                        type: t(activeTab === 'apartments' ? 'apartment' : activeTab === 'flats' ? 'flat' : 'visitor'),
+                    })
+                    : t('This will permanently delete this {type}. This action cannot be undone.', {
+                        type: t(activeTab === 'apartments' ? 'apartment' : activeTab === 'flats' ? 'flat' : 'visitor'),
+                    })
                 }
                 onConfirm={handleConfirmAlert}
                 onCancel={() => {
@@ -745,8 +749,10 @@ export default function TrashPage() {
             {/* Empty Trash Alert */}
             <AlertModal
                 visible={showEmptyTrashAlert}
-                title="Empty Trash?"
-                message={`All deleted ${emptyTrashType === 'apartments' ? 'apartments' : emptyTrashType === 'flats' ? 'flats' : 'visitors'} will be permanently removed. This action cannot be undone.`}
+                title={t("Empty Trash?")}
+                message={t('All deleted {type} will be permanently removed. This action cannot be undone.', {
+                    type: t(emptyTrashType === 'apartments' ? 'apartments' : emptyTrashType === 'flats' ? 'flats' : 'visitors'),
+                })}
                 onConfirm={handleEmptyTrash}
                 onCancel={() => {
                     setShowEmptyTrashAlert(false);
@@ -757,8 +763,11 @@ export default function TrashPage() {
             {/* Bulk Restore Alert */}
             <AlertModal
                 visible={showBulkRestoreAlert}
-                title="Restore Items?"
-                message={`${selectedIds.size} ${getTypeLabel().toLowerCase()}(s) will be restored.`}
+                title={t("Restore Items?")}
+                message={t('{count} {type} will be restored.', {
+                    count: selectedIds.size,
+                    type: t(`${getTypeLabel()}s`),
+                })}
                 onConfirm={handleBulkRestore}
                 onCancel={() => setShowBulkRestoreAlert(false)}
             />
@@ -766,8 +775,11 @@ export default function TrashPage() {
             {/* Bulk Permanent Delete Alert */}
             <AlertModal
                 visible={showBulkDeleteAlert}
-                title="Permanently Delete Items?"
-                message={`${selectedIds.size} ${getTypeLabel().toLowerCase()}(s) will be permanently deleted. This action cannot be undone.`}
+                title={t("Permanently Delete Items?")}
+                message={t('{count} {type} will be permanently deleted. This action cannot be undone.', {
+                    count: selectedIds.size,
+                    type: t(`${getTypeLabel()}s`),
+                })}
                 onConfirm={handleBulkDelete}
                 onCancel={() => setShowBulkDeleteAlert(false)}
             />

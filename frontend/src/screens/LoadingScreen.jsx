@@ -6,8 +6,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { MyContext } from '../context/ContextProvider';
 import { AnimatedScreen } from '../components/AnimatedScreen';
+import useTranslation from "../hooks/useTranslation.js";
+
 
 export default function LoadingScreen() {
+  const t = useTranslation();
     const { setGradientColor } = useContext(MyContext);
 
     useFocusEffect(
@@ -41,9 +44,9 @@ export default function LoadingScreen() {
                         source={require('../../assets/icons/security.png')}
                     />
                 </View>
-                <Text style={styles.text1}>Security Hub</Text>
-                <Text style={styles.text2}>Real-time visitor monitoring & control</Text>
-                <Text style={styles.text3}>Version 1.6.0</Text>
+                <Text style={styles.text1}>{t("Security Hub")}</Text>
+                <Text style={styles.text2}>{t("Real-time visitor monitoring & control")}</Text>
+                <Text style={styles.text3}>{t("Version 1.6.0")}</Text>
                 <LoaderKit style={styles.loader} name="BallPulseSync" color="#00bcd4" />
             </AnimatedScreen>
         </LinearGradient>

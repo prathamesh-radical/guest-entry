@@ -7,8 +7,10 @@ import { Styles } from '../styles/BottomBar';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomTabs } from '../utils/constants';
 import { MyContext } from '../context/ContextProvider';
+import useTranslation from '../hooks/useTranslation';
 
 export default function BottomBar({ title }) {
+  const t = useTranslation();
   const { appTheme } = useContext(MyContext);
   const navigation = useNavigation();
   const { bottom } = useSafeAreaInsets();
@@ -47,14 +49,14 @@ export default function BottomBar({ title }) {
                     ]}>
                     <Icon source={item?.icon} size={22} color="#fff" />
                   </View>
-                  <Text style={styles.active_text}>{item?.label}</Text>
+                  <Text style={styles.active_text}>{t(item?.label)}</Text>
                 </LinearGradient>
                 <Icon source="circle" size={7} color={item?.iconColor} />
               </>
             ) : (
               <>
                 <Icon source={item?.icon} size={22} color={styles.inactiveText.color} />
-                <Text style={styles.inactiveText}>{item?.label}</Text>
+                <Text style={styles.inactiveText}>{t(item?.label)}</Text>
               </>
             )}
           </Pressable>
