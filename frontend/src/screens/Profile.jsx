@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, View, Text, Dimensions, TextInput as RNTextInput, TextInput } from 'react-native';
+import { RefreshControl, ScrollView, View, Text, Dimensions, TextInput as RNTextInput, TextInput, TouchableOpacity } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import useFunctions from '../hooks/useFunctions';
 import { AnimatedScreen } from '../components/AnimatedScreen';
@@ -11,6 +11,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import ProfileSkeleton from '../skeleton/Profile';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BACKEND_URL } from '../utils/constants';
+import { launchImageLibrary } from 'react-native-image-picker';
+import RNFS from 'react-native-fs';
 import useTranslation from "../hooks/useTranslation.js";
 
 
@@ -24,6 +26,7 @@ export default function ProfileScreen() {
     const route = useRoute();
     const navigation = useNavigation();
     const [isEditing, setIsEditing] = useState(false);
+    const [uploadingAvatar, setUploadingAvatar] = useState(false);
     const [logoutVisible, setLogoutVisible] = useState(false);
     const [emailOtp, setEmailOtp] = useState('');
     const [emailOtpSent, setEmailOtpSent] = useState(false);
@@ -46,6 +49,77 @@ export default function ProfileScreen() {
     const isEmailVerified = Number(userData[0]?.email_verified) === 1 && !isEmailChanged;
     const isEmailChangeVerified =
         isEmailChanged && verifiedEmailChangeFor === editedEmail;
+
+    const handleProfilePhotoUpload = async () => {
+        setUploadingAvatar(true);
+
+        try {
+            const result = await launchImageLibrary({
+                mediaType: 'photo',
+                selectionLimit: 1,
+                quality: 0.8,
+            });
+            if (result.didCancel) {
+                return;
+            }
+            if (result.errorMessage) {
+                throw new Error(result.errorMessage);
+            }
+
+            const asset = result.assets?.[0];
+            if (!asset?.uri) {
+                return;
+            }
+
+            const extensionByType = {
+                'image/jpeg': 'jpg',
+                'image/png': 'png',
+                'image/webp': 'webp',
+                'image/heic': 'heic',
+                'image/heif': 'heif',
+            };
+            const extension = extensionByType[asset.type] || 'jpg';
+            const localPath = `${RNFS.DocumentDirectoryPath}/profile-${Date.now()}.${extension}`;
+            const sourcePath = asset.uri.startsWith('file://')
+                ? decodeURIComponent(asset.uri.replace(/^file:\/\//, ''))
+                : asset.uri;
+            await RNFS.copyFile(sourcePath, localPath);
+
+            const token = await AsyncStorage.getItem('token');
+            if (!token) {
+                throw new Error('Please sign in again to update your profile photo.');
+            }
+
+            const profileUrl = `file://${localPath}`;
+            const response = await fetch(`${BACKEND_URL}/api/auth/update-profile-photo`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ profile_url: profileUrl }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || 'Could not update your profile photo.');
+            }
+
+            triggerDataRefresh();
+            showToast({
+                type: 'success',
+                title: t("Good!"),
+                message: data.message,
+            });
+        } catch (error) {
+            showToast({
+                type: 'error',
+                title: t("Could not update profile photo"),
+                message: error.message,
+            });
+        } finally {
+            setUploadingAvatar(false);
+        }
+    };
 
     const handleEmailChange = (text) => {
         handleChange("email")(text);
@@ -330,12 +404,34 @@ export default function ProfileScreen() {
             >
                 <AnimatedScreen>
                     <View style={styles.profileCard}>
-                        <Avatar.Text
-                            size={100}
-                            label={initials}
-                            style={styles.avatar}
-                            labelStyle={styles.avatarLabel}
-                        />
+                        <View style={styles.avatarWrapper}>
+                            {userData[0]?.profile_url ? (
+                                <Avatar.Image
+                                    size={110}
+                                    source={{ uri: userData[0].profile_url }}
+                                    style={styles.avatar}
+                                />
+                            ) : (
+                                <Avatar.Text
+                                    size={100}
+                                    label={initials}
+                                    style={styles.avatar}
+                                    labelStyle={styles.avatarLabel}
+                                />
+                            )}
+                            <TouchableOpacity
+                                style={styles.avatarUploadButton}
+                                onPress={handleProfilePhotoUpload}
+                                disabled={uploadingAvatar}
+                                accessibilityRole="button"
+                                accessibilityLabel={t("Upload profile photo")}>
+                                {uploadingAvatar ? (
+                                    <ActivityIndicator size={18} color="#fff" />
+                                ) : (
+                                    <Icon source="camera-plus" size={16} color="#fff" />
+                                )}
+                            </TouchableOpacity>
+                        </View>
                         <Text style={styles.userName}>{userName}</Text>
                         <View style={styles.badgeContainer}>
                             <Icon source="shield-check" size={14} color="#fff" />

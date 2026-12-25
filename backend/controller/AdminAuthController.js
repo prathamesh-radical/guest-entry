@@ -215,7 +215,6 @@ export const SendRegistrationEmailOtp = async (req, res) => {
 
         return res.status(200).json({ message: "Verification code sent to your email.", success: true });
     } catch (error) {
-        console.log("Could not send registration verification code:", error);
         return res.status(500).json({ message: "Could not send the verification code. Please try again later.", success: false });
     }
 };
@@ -269,7 +268,6 @@ export const VerifyRegistrationEmailOtp = async (req, res) => {
         );
         return res.status(200).json({ message: "Email verified successfully.", success: true });
     } catch (error) {
-        console.error("Could not verify registration email:", error);
         return res.status(500).json({ message: "Could not verify the email. Please try again later.", success: false });
     }
 };
@@ -327,7 +325,6 @@ export const SendProfileEmailOtp = async (req, res) => {
 
         return res.status(200).json({ message: "Verification code sent to your email.", success: true });
     } catch (error) {
-        console.error("Could not send profile email verification code:", error);
         return res.status(500).json({ message: "Could not send the verification code. Please try again later.", success: false });
     }
 };
@@ -406,12 +403,11 @@ export const VerifyProfileEmailOtp = async (req, res) => {
                 [OTP_PURPOSE.PROFILE_VERIFICATION, getOtpScopeHash(OTP_PURPOSE.PROFILE_VERIFICATION, email), userId],
             );
         } catch (cleanupError) {
-            console.error("Could not remove consumed profile email verification:", cleanupError);
+            return res.status(500).json({ message: "Could not remove consumed profile email verification.", success: false });
         }
 
         return res.status(200).json({ message: "Email verified successfully.", success: true });
     } catch (error) {
-        console.error("Could not verify profile email:", error);
         return res.status(500).json({ message: "Could not verify the email. Please try again later.", success: false });
     }
 };
@@ -474,7 +470,6 @@ export const SendProfileEmailChangeOtp = async (req, res) => {
 
         return res.status(200).json({ message: "Verification code sent to your new email.", success: true });
     } catch (error) {
-        console.error("Could not send profile email change verification code:", error);
         return res.status(500).json({ message: "Could not send the verification code. Please try again later.", success: false });
     }
 };
@@ -530,7 +525,6 @@ export const VerifyProfileEmailChangeOtp = async (req, res) => {
         );
         return res.status(200).json({ message: "New email verified successfully.", success: true });
     } catch (error) {
-        console.error("Could not verify profile email change:", error);
         return res.status(500).json({ message: "Could not verify the email. Please try again later.", success: false });
     }
 };
@@ -576,7 +570,6 @@ export const SendPasswordResetOtp = async (req, res) => {
 
         return res.status(200).json({ message: genericMessage, success: true });
     } catch (error) {
-        console.error("Could not send password reset code:", error);
         return res.status(500).json({ message: "Could not send the password reset code. Please try again later.", success: false });
     }
 };
@@ -630,7 +623,6 @@ export const VerifyPasswordResetOtp = async (req, res) => {
             success: true,
         });
     } catch (error) {
-        console.error("Could not verify password reset code:", error);
         return res.status(500).json({ message: "Could not verify the code. Please try again later.", success: false });
     }
 };
@@ -707,10 +699,9 @@ export const ResetPassword = async (req, res) => {
             try {
                 await transactionOperationAsync(connection, "rollback");
             } catch (rollbackError) {
-                console.error("Could not roll back password reset transaction:", rollbackError);
+                return res.status(500).json({ message: "Could not roll back password reset transaction.", success: false });
             }
         }
-        console.error("Could not reset password:", error);
         return res.status(500).json({ message: "Could not reset the password. Please try again later.", success: false });
     } finally {
         if (connection) {
@@ -722,9 +713,16 @@ export const ResetPassword = async (req, res) => {
 export const AdminRegister = async (req, res) => {
     const { first_name, last_name, country, country_code, phone_no, password, confirm_password } = req.body;
     const email = normalizeEmail(req.body.email);
+    const profile_url = typeof req.body.profile_url === "string" && req.body.profile_url.trim()
+        ? req.body.profile_url.trim()
+        : null;
 
     if (!validEmailPattern.test(email)) {
         return res.status(400).json({ message: "Please enter a valid email address.", success: false });
+    }
+
+    if (profile_url && profile_url.length > 2048) {
+        return res.status(400).json({ message: "Profile photo path is too long.", success: false });
     }
 
     if (!first_name || !last_name || !country || !phone_no || !email || !password || !confirm_password) {
@@ -754,8 +752,8 @@ export const AdminRegister = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const result = await queryAsync(
-            "INSERT INTO registration (first_name, last_name, country, phone_no, email, password, email_verified) VALUES (?, ?, ?, ?, ?, ?, 1)",
-            [first_name, last_name, country, phone_no, email, hashedPassword],
+            "INSERT INTO registration (first_name, last_name, country, phone_no, email, password, profile_url, email_verified) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
+            [first_name, last_name, country, phone_no, email, hashedPassword, profile_url],
         );
         try {
             await queryAsync(
@@ -763,7 +761,7 @@ export const AdminRegister = async (req, res) => {
                 [OTP_PURPOSE.REGISTRATION, getOtpScopeHash(OTP_PURPOSE.REGISTRATION, email)],
             );
         } catch (cleanupError) {
-            console.error("Could not remove consumed email verification:", cleanupError);
+            return res.status(500).json({ message: "Could not remove consumed email verification.", success: false });
         }
         sendFirstLoginWelcomeEmail({
             id: result.insertId,
@@ -774,12 +772,11 @@ export const AdminRegister = async (req, res) => {
             phone_no,
             email,
         }).catch((emailError) => {
-            console.error("Could not send first-login welcome email:", emailError);
+            return res.status(500).json({ message: "Could not send first-login welcome email", success: false });
         });
         return res.status(200).json({ message: "User Registered Successfully", success: true });
     } catch (error) {
-        console.error("Could not register user:", error);
-        return res.status(500).json({ message: "Internal Server Error", success: false })
+        return res.status(500).json({ message: "Internal Server Error", success: false });
     }
 };
 
@@ -903,7 +900,7 @@ export const UpdateUserData = async (req, res) => {
                     ],
                 );
             } catch (cleanupError) {
-                console.error("Could not remove consumed profile email change verification:", cleanupError);
+                return res.status(500).json({ message: "Could not remove consumed profile email change verification.", success: false });
             }
         }
 
@@ -912,8 +909,38 @@ export const UpdateUserData = async (req, res) => {
         if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({ message: "An account with this email already exists.", success: false });
         }
-        console.error("Could not update user data:", error);
         return res.status(500).json({ message: "Internal Server Error", success: false });
+    }
+};
+
+export const UpdateProfilePhoto = async (req, res) => {
+    const userId = req.user?.id;
+    const profileUrl = req.body?.profile_url;
+
+    if (!userId) {
+        return res.status(401).json({ message: "Authentication is required.", success: false });
+    }
+
+    if (
+        typeof profileUrl !== "string" ||
+        !profileUrl.startsWith("file://") ||
+        profileUrl.length > 2048
+    ) {
+        return res.status(400).json({ message: "A valid local profile photo path is required.", success: false });
+    }
+
+    try {
+        const result = await queryAsync(
+            "UPDATE registration SET profile_url = ? WHERE id = ?",
+            [profileUrl, userId],
+        );
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "User account was not found.", success: false });
+        }
+
+        return res.status(200).json({ message: "Profile photo updated successfully.", success: true });
+    } catch (error) {
+        return res.status(500).json({ message: "Could not update profile photo.", success: false });
     }
 };
 
@@ -938,7 +965,6 @@ export const UpdateUserLanguage = async (req, res) => {
         await queryAsync("UPDATE registration SET language = ? WHERE id = ?", [language, userId]);
         return res.status(200).json({ message: "Language preference updated successfully.", success: true, language });
     } catch (error) {
-        console.error("Could not update user language:", error);
         return res.status(500).json({ message: "Could not update language preference.", success: false });
     }
 };

@@ -93,7 +93,6 @@ export default function Settings() {
                 message: t('Your preferred language is now {language}.', { language }),
             });
         } catch (error) {
-            console.error('Failed to save preferred language', error);
             showToast({
                 type: 'error',
                 title: t("Language Preference Not Saved"),

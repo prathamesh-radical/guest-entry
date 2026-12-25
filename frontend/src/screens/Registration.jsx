@@ -7,6 +7,7 @@ import React, { useCallback, useContext, useState } from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   RefreshControl,
   Dimensions,
@@ -32,6 +33,8 @@ import EmailInput, {
 import LoadingScreen from './LoadingScreen';
 import { countryData } from '../data/countryData';
 import { BACKEND_URL } from '../utils/constants';
+import { launchImageLibrary } from 'react-native-image-picker';
+import RNFS from 'react-native-fs';
 import useTranslation from "../hooks/useTranslation.js";
 
 
@@ -58,6 +61,7 @@ export default function Registration() {
   const [verifiedEmail, setVerifiedEmail] = useState('');
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [avatarUri, setAvatarUri] = useState(formData.profile_url || null);
 
   const { Wrapper, handleUserRegister } = useFunctions();
   const navigation = useNavigation();
@@ -114,7 +118,6 @@ export default function Registration() {
         message: data.message,
       });
     } catch (error) {
-      console.log("error", error);
       showToast({
         type: 'error',
         title: t("Could not send code"),
@@ -210,6 +213,54 @@ export default function Registration() {
     setSearchQuery('');
   };
 
+  const handleAvatarPick = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        selectionLimit: 1,
+        quality: 0.8,
+      });
+
+      if (result.errorMessage) {
+        throw new Error(result.errorMessage);
+      }
+
+      const asset = result.assets?.[0];
+      if (!asset?.uri) {
+        return;
+      }
+
+      const extensionByType = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/heic': 'heic',
+        'image/heif': 'heif',
+      };
+      const extension = extensionByType[asset.type] || 'jpg';
+      const localPath = `${RNFS.DocumentDirectoryPath}/profile-${Date.now()}.${extension}`;
+      const sourcePath = asset.uri.startsWith('file://')
+        ? decodeURIComponent(asset.uri.replace(/^file:\/\//, ''))
+        : asset.uri;
+      await RNFS.copyFile(sourcePath, localPath);
+
+      const profileUrl = `file://${localPath}`;
+      setAvatarUri(profileUrl);
+      handleChange('profile_url')(profileUrl);
+    } catch (error) {
+      showToast({
+        type: 'error',
+        title: t("Could not save profile photo"),
+        message: error.message,
+      });
+    }
+  };
+
+  const removeAvatar = () => {
+    setAvatarUri(null);
+    handleChange('profile_url')(null);
+  };
+
   if (loading) return <LoadingScreen />;
 
   return (
@@ -236,6 +287,38 @@ export default function Registration() {
           <Text style={styles.heading}>{t("Join SecureAccess")}</Text>
           <Text style={styles.subHead}>{t("Create your security dashboard")}</Text>
           <View style={styles.formContainer}>
+            <View style={styles.avatarField}>
+              <Text style={styles.label}>{t("Profile Photo")}</Text>
+              <TouchableOpacity
+                style={styles.avatarPicker}
+                onPress={handleAvatarPick}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={t("Upload profile photo")}>
+                {avatarUri ? (
+                  <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+                ) : (
+                  <View style={styles.avatarPlaceholder}>
+                    <Icon source="account" size={42} color="#C8C3BD" />
+                  </View>
+                )}
+                <View style={styles.avatarCameraBadge}>
+                  <Icon source="camera" size={17} color="#fff" />
+                </View>
+              </TouchableOpacity>
+              <Text style={styles.avatarHelpText}>
+                {avatarUri ? t("Tap to change photo") : t("Tap to upload a photo")}
+              </Text>
+              {avatarUri && (
+                <TouchableOpacity
+                  onPress={removeAvatar}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Remove profile photo")}>
+                  <Text style={styles.avatarRemoveText}>{t("Remove photo")}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
             {/* Name Row */}
             <View style={styles.nameContainer}>
               <View style={styles.nameFieldContainer}>

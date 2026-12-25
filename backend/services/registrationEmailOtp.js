@@ -55,7 +55,7 @@ export async function sendRegistrationEmailOtp(email, otp, firstName) {
             const body = await response.json();
             providerMessage = typeof body?.message === "string" ? body.message : "";
         } catch (error) {
-            console.warn("Could not read Brevo OTP email error details:", error);
+            throw new Error(`Brevo rejected the OTP email with HTTP ${response.status}. Could not read Brevo error details: ${error}`);
         }
         throw new Error(`Brevo rejected the OTP email with HTTP ${response.status}${providerMessage ? `: ${providerMessage}` : ""}.`);
     }

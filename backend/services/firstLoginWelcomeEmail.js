@@ -47,7 +47,6 @@ async function getBrevoErrorDetails(response) {
         const message = typeof body?.message === "string" ? body.message : "";
         return [code, message].filter(Boolean).join(": ");
     } catch (error) {
-        console.log("Could not read Brevo error details:", error);
         return "";
     }
 }
@@ -58,18 +57,10 @@ export async function sendFirstLoginWelcomeEmail(user) {
     const rawUserListId = process.env.BREVO_USER_LIST_ID?.trim();
     const userListId = Number(rawUserListId);
     if (!apiKey || !senderEmail || !rawUserListId) {
-        console.log(
-            `Brevo signup sync is not configured. Missing: ${[
-                !apiKey && "API_KEY (or BREVO_API_KEY)",
-                !senderEmail && "BREVO_SENDER_EMAIL",
-                !rawUserListId && "BREVO_USER_LIST_ID",
-            ].filter(Boolean).join(", ")}.`
-        );
         return;
     }
 
     if (!Number.isSafeInteger(userListId) || userListId <= 0) {
-        console.log("BREVO_USER_LIST_ID must be a positive integer.");
         return;
     }
 
@@ -110,26 +101,16 @@ export async function sendFirstLoginWelcomeEmail(user) {
             ) {
                 const attributesWithoutWhatsApp = { ...attributes };
                 delete attributesWithoutWhatsApp.WHATSAPP;
-                console.warn("Brevo rejected the WhatsApp number; retrying contact sync without the WHATSAPP attribute.");
                 contactsResponse = await sendContact(attributesWithoutWhatsApp);
                 if (!contactsResponse.ok) {
                     const retryError = await getBrevoErrorDetails(contactsResponse);
-                    console.log(
-                        `Brevo rejected the contact-list retry with HTTP ${contactsResponse.status}${retryError ? `: ${retryError}` : ""}.`
-                    );
                     return;
                 }
             } else {
-                console.log(
-                    `Brevo rejected the contact-list request with HTTP ${contactsResponse.status}${providerError ? `: ${providerError}` : ""}.`
-                );
                 return;
             }
         }
-
-        console.info("Brevo contact added to the configured user list.");
     } catch (error) {
-        console.log("Brevo contact-list request failed:", error);
         return;
     } finally {
         clearTimeout(contactsTimeout);
@@ -171,15 +152,10 @@ export async function sendFirstLoginWelcomeEmail(user) {
 
         if (!response.ok) {
             const providerError = await getBrevoErrorDetails(response);
-            console.log(
-                `Brevo rejected the welcome email with HTTP ${response.status}${providerError ? `: ${providerError}` : ""}.`
-            );
             return;
         }
-
-        console.info("Brevo accepted the first-login welcome email.");
     } catch (error) {
-        console.log("Brevo welcome email request failed:", error);
+        throw error;
     } finally {
         clearTimeout(timeout);
     }

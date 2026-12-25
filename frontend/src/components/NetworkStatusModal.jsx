@@ -29,7 +29,7 @@ export default function NetworkStatusModal() {
     NetInfo.fetch()
       .then(updateConnection)
       .catch(error => {
-        console.error('Failed to check network connectivity', error);
+        throw new Error('Failed to check network connectivity: ' + error.message);
       });
 
     return unsubscribe;
@@ -44,7 +44,7 @@ export default function NetworkStatusModal() {
         setIsDismissed(false);
       }
     } catch (error) {
-      console.error('Failed to retry network connectivity check', error);
+      throw new Error('Failed to retry network connectivity check: ' + error.message);
     }
   };
 

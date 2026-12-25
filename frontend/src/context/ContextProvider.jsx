@@ -346,7 +346,7 @@ export const MyContextProvider = ({ children }) => {
                     routes: [{ name: "Login" }],
                 });
             } else {
-                console.warn("Navigation not ready. Delay navigating...");
+                throw new Error("Navigation not ready. Delay navigating...");
             }
         } catch (error) {
             showToast({
@@ -467,6 +467,7 @@ export const MyContextProvider = ({ children }) => {
         last_name: null,
         phone_no: null,
         email: null,
+        profile_url: null,
         password: null,
         confirm_password: null,
     });
@@ -605,6 +606,7 @@ export const MyContextProvider = ({ children }) => {
         setRegisterFormData({
             first_name: null,
             last_name: null,
+            profile_url: null,
             email: null,
             password: null,
             confirm_password: null,
