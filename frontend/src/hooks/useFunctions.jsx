@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image, StyleSheet, View } from 'react-native';
 import { BACKEND_URL } from '../utils/constants';
 import useTranslation from "./useTranslation.js";
+import { addAccountSession } from '../utils/accountSessions';
 
 
 export default function useFunctions() {
@@ -101,6 +102,28 @@ export default function useFunctions() {
       } else {
         await AsyncStorage.setItem('token', data.token);
         await AsyncStorage.setItem('id', String(data?.userId));
+        let accountDetails = null;
+        try {
+          const profileResponse = await fetch(`${BACKEND_URL}/api/user?user_id=${data.userId}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${data.token}`,
+            },
+          });
+          const profile = await profileResponse.json();
+          if (profileResponse.ok) {
+            accountDetails = Array.isArray(profile.user) ? profile.user[0] : profile.user;
+          }
+        } catch {}
+
+        await addAccountSession({
+          id: String(data.userId),
+          token: data.token,
+          email: accountDetails?.email || loginFormData.email,
+          name: [accountDetails?.first_name, accountDetails?.last_name].filter(Boolean).join(' ') || loginFormData.email,
+          profileUrl: accountDetails?.profile_url || null,
+        });
         showToast({
           type: 'success',
           title: t("Good!"),
