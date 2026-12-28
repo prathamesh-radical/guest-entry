@@ -18,6 +18,7 @@
     "jwt-decode": "^4.0.0",
     "react": "19.0.0",
     "react-native": "0.79.3",
+    "react-native-biometric-check": "^1.0.1",
     "react-native-device-info": "^14.0.4",
     "react-native-dropdown-picker": "^5.4.6",
     "react-native-fs": "^2.20.0",

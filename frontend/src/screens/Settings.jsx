@@ -10,6 +10,7 @@ import DeleteAccountModal from '../components/DeleteAccountModal';
 import FinalDeleteConfirmationModal from '../components/FinalDeleteConfirmationModal';
 import { TextInput as PaperInput } from 'react-native-paper';
 import useTranslation from "../hooks/useTranslation.js";
+import { checkBiometricAvailability, triggerSystemAuth } from '../utils/biometricAuth';
 
 
 const LANGUAGES = [
@@ -28,7 +29,7 @@ const LANGUAGES = [
 export default function Settings() {
   const t = useTranslation();
     const {
-        loading, refreshKey, refreshing, onRefresh, orientation, setGradientColor, userPasswordUpdate, handleChange, appTheme, updateTheme, appLanguage, updateLanguage, showToast
+        loading, refreshKey, refreshing, onRefresh, orientation, setGradientColor, userPasswordUpdate, handleChange, appTheme, updateTheme, appLanguage, updateLanguage, appLockEnabled, updateAppLock, setIsAppUnlocked, showToast
     } = useContext(MyContext);
     const { Wrapper, handleUpdateUserPassword, handleVerifyPassword, handleDeleteUserAccount } = useFunctions();
     const route = useRoute();
@@ -97,6 +98,46 @@ export default function Settings() {
                 type: 'error',
                 title: t("Language Preference Not Saved"),
                 message: t("Please try selecting your language again."),
+            });
+        }
+    };
+
+    const handleAppLockChange = async (enabled) => {
+        const biometricStatus = await checkBiometricAvailability();
+        if (!biometricStatus.available) {
+            showToast({
+                type: 'error',
+                title: t("Security Not Set"),
+                message: t("Set a PIN, pattern, password, fingerprint, or face unlock on your phone first."),
+            });
+            return;
+        }
+
+        const authResult = await triggerSystemAuth();
+        if (!authResult.success) {
+            if (authResult.error !== 'cancelled') {
+                showToast({
+                    type: 'error',
+                    title: t("Authentication Failed"),
+                    message: t("Unable to authenticate. Please try again."),
+                });
+            }
+            return;
+        }
+
+        try {
+            await updateAppLock(enabled);
+            setIsAppUnlocked(true);
+            showToast({
+                type: 'success',
+                title: t("App Lock Updated"),
+                message: enabled ? t("App lock is now enabled.") : t("App lock is now disabled."),
+            });
+        } catch (error) {
+            showToast({
+                type: 'error',
+                title: t("App Lock Not Saved"),
+                message: t("Please try changing app lock again."),
             });
         }
     };
@@ -332,6 +373,37 @@ export default function Settings() {
                                     </Button>
                                 </>
                             )}
+                            <Divider style={[styles.divider, { marginTop: 14, marginBottom: 10 }]} />
+                            <View style={styles.appLockRow}>
+                                <View style={styles.appLockTextContainer}>
+                                    <Text style={styles.appLockLabel}>{t("App Lock")}</Text>
+                                    <Text style={styles.securityDescription}>
+                                        {appLockEnabled ? t("App lock is on") : t("App lock is off")}
+                                    </Text>
+                                </View>
+                                <TouchableOpacity
+                                    accessibilityRole="switch"
+                                    accessibilityLabel={t("App Lock")}
+                                    accessibilityState={{ checked: appLockEnabled }}
+                                    activeOpacity={0.8}
+                                    onPress={() => handleAppLockChange(!appLockEnabled)}
+                                    style={[
+                                        styles.appLockSwitch,
+                                        appLockEnabled
+                                            ? styles.appLockSwitchOn
+                                            : styles.appLockSwitchOff,
+                                    ]}
+                                >
+                                    <View
+                                        style={[
+                                            styles.appLockSwitchThumb,
+                                            appLockEnabled
+                                                ? styles.appLockSwitchThumbOn
+                                                : styles.appLockSwitchThumbOff,
+                                        ]}
+                                    />
+                                </TouchableOpacity>
+                            </View>
                         </View>
                     </View>
 

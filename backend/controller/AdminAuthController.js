@@ -6,6 +6,7 @@ import { sendFirstLoginWelcomeEmail } from "../services/firstLoginWelcomeEmail.j
 import { sendRegistrationEmailOtp } from "../services/registrationEmailOtp.js";
 import { sendPasswordResetOtp } from "../services/passwordResetEmail.js";
 import { ensureEmailVerificationStatusColumn } from "../services/emailVerificationStatus.js";
+import { ensureAppLockStatusColumn } from "../services/appLockStatus.js";
 
 let emailOtpVerificationTableReady;
 const EMAIL_OTP_TABLE = "email_otp_verifications";
@@ -966,6 +967,40 @@ export const UpdateUserLanguage = async (req, res) => {
         return res.status(200).json({ message: "Language preference updated successfully.", success: true, language });
     } catch (error) {
         return res.status(500).json({ message: "Could not update language preference.", success: false });
+    }
+};
+
+export const UpdateUserAppLock = async (req, res) => {
+    const userId = req.user?.id;
+    const enabled = req.body?.enabled;
+
+    if (!userId) {
+        return res.status(401).json({ message: "Authentication is required.", success: false });
+    }
+
+    if (typeof enabled !== "boolean") {
+        return res.status(400).json({ message: "App lock value must be true or false.", success: false });
+    }
+
+    try {
+        await ensureAppLockStatusColumn();
+
+        const users = await queryAsync("SELECT id FROM registration WHERE id = ?", [userId]);
+        if (users.length === 0) {
+            return res.status(404).json({ message: "User account was not found.", success: false });
+        }
+
+        await queryAsync(
+            "UPDATE registration SET app_lock_enabled = ? WHERE id = ?",
+            [enabled ? 1 : 0, userId],
+        );
+        return res.status(200).json({
+            message: "App lock preference updated successfully.",
+            success: true,
+            enabled,
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Could not update app lock preference.", success: false });
     }
 };
 

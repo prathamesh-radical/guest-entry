@@ -135,6 +135,58 @@ export const Styles = ({ width, height, isPortrait, theme = 'Dark' }) => {
             fontSize: 13,
             color: colors.subText,
         },
+        appLockRow: {
+            minHeight: 58,
+            marginTop: 0,
+            paddingHorizontal: 12,
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.background,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
+        appLockTextContainer: {
+            flex: 1,
+            paddingRight: 12,
+        },
+        appLockLabel: {
+            fontSize: 15,
+            fontWeight: '700',
+            color: colors.text,
+            marginBottom: 2,
+        },
+        appLockSwitch: {
+            width: 52,
+            height: 32,
+            borderRadius: 16,
+            justifyContent: 'center',
+            paddingHorizontal: 3,
+        },
+        appLockSwitchOn: {
+            backgroundColor: '#7C3AED',
+        },
+        appLockSwitchOff: {
+            backgroundColor: colors.subText,
+        },
+        appLockSwitchThumb: {
+            width: 26,
+            height: 26,
+            borderRadius: 13,
+            backgroundColor: '#FFFFFF',
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.25,
+            shadowRadius: 2,
+            elevation: 3,
+        },
+        appLockSwitchThumbOn: {
+            alignSelf: 'flex-end',
+        },
+        appLockSwitchThumbOff: {
+            alignSelf: 'flex-start',
+        },
 
         // Appearance Settings Styles
         appearanceContainer: {

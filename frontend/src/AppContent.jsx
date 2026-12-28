@@ -7,12 +7,25 @@ import Navigation from './navigation/navigation';
 import { MyContext } from './context/ContextProvider';
 import Toast from 'react-native-toast-message';
 import LoadingScreen from './screens/LoadingScreen';
+import AppLockScreen from './screens/AppLockScreen';
+
 
 export default function AppContent() {
-    const { isTokenChecked, wrapperProps, toastConfig } = useContext(MyContext);
+    const { isTokenChecked, wrapperProps, toastConfig, appLockEnabled, isAppUnlocked, setIsAppUnlocked, appTheme } = useContext(MyContext);
     
     if (!isTokenChecked) {
         return <LoadingScreen />;
+    }
+
+    if (appLockEnabled && !isAppUnlocked) {
+        return (
+            <SafeAreaProvider>
+                <AppLockScreen
+                    theme={appTheme}
+                    onUnlock={() => setIsAppUnlocked(true)}
+                />
+            </SafeAreaProvider>
+        );
     }
 
     return (

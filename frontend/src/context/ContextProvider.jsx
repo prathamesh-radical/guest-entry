@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
-import { Dimensions, Platform } from 'react-native';
+import { AppState, Dimensions, Platform } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { ErrorToast, InfoToast, SuccessToast } from '../ui/Toast';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,6 +22,8 @@ export const MyContextProvider = ({ children }) => {
     const [isTokenChecked, setIsTokenChecked] = useState(false);
     const [appTheme, setAppTheme] = useState('Dark');
     const [appLanguage, setAppLanguage] = useState('English');
+    const [appLockEnabled, setAppLockEnabled] = useState(false);
+    const [isAppUnlocked, setIsAppUnlocked] = useState(false);
     const t = useCallback((message, values) => translate(appLanguage, message, values), [appLanguage]);
     const [trashData, setTrashData] = useState([]);
     const [flatTrashData, setFlatTrashData] = useState([]);
@@ -412,6 +414,55 @@ export const MyContextProvider = ({ children }) => {
         loadTheme();
     }, []);
 
+    useEffect(() => {
+        const loadAppLockPreference = async () => {
+            try {
+                const savedAppLock = await AsyncStorage.getItem("appLockEnabled");
+                const enabled = savedAppLock === "true";
+                setAppLockEnabled(enabled);
+                setIsAppUnlocked(!enabled);
+            } catch (error) {
+                throw error;
+            }
+        };
+        loadAppLockPreference();
+    }, []);
+
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+            if ((nextAppState === 'inactive' || nextAppState === 'background') && appLockEnabled) {
+                setIsAppUnlocked(false);
+            }
+        });
+
+        return () => subscription.remove();
+    }, [appLockEnabled]);
+
+    const updateAppLock = async (enabled) => {
+        const token = await AsyncStorage.getItem('token');
+        const response = await fetch(`${BACKEND_URL}/api/auth/updateUserAppLock`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ enabled }),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Could not update app lock preference.');
+        }
+
+        try {
+            setAppLockEnabled(enabled);
+            setIsAppUnlocked(true);
+            await AsyncStorage.setItem("appLockEnabled", enabled ? "true" : "false");
+        } catch (error) {
+            throw error;
+        }
+    };
+
     const updateTheme = async (theme) => {
         try {
             setAppTheme(theme);
@@ -448,6 +499,13 @@ export const MyContextProvider = ({ children }) => {
         const savedLanguage = userData?.[0]?.language;
         if (typeof savedLanguage === 'string' && savedLanguage) {
             setAppLanguage(savedLanguage);
+        }
+    }, [userData]);
+    useEffect(() => {
+        if (userData?.[0]?.app_lock_enabled !== undefined) {
+            const enabled = Number(userData[0].app_lock_enabled) === 1;
+            setAppLockEnabled(enabled);
+            AsyncStorage.setItem("appLockEnabled", enabled ? "true" : "false").catch(() => {});
         }
     }, [userData]);
     const [wrapperProps, setWrapperProps] = useState({ title: t(""), backAction: null });
@@ -703,7 +761,7 @@ export const MyContextProvider = ({ children }) => {
     };
 
     const values = {
-        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch, appTheme, updateTheme, appLanguage, updateLanguage, trashData, moveApartmentToTrash, restoreApartmentFromTrash, permanentlyDeleteFromTrash, flatTrashData, moveFlatToTrash, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, visitorTrashData, moveVisitorToTrash, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash
+        wrapperProps, setWrapperProps, MORE_ICON, modalsVisible, toggleModal, registerFormData, handleChange, handleSetNull, showToast, toastConfig, loading, setLoading, loginFormData, refreshKey, refreshing, onRefresh, isTokenChecked, triggerDataRefresh, addApartment, updateApartment, value, setValue, loader, apartmentData, handleLogout, flatFormData, flatData, dropdownValues, setDropdownValues, visitorFormData, setVisitorFormData, visitorData, userData, section, setSection, orientation, selected, setSelected, securePassword, toggleSecurePassword, secureConfirmPassword, toggleSecureConfirmPassword, gradientColor, setGradientColor, userDataToUpdate, setUserDataToUpdate, userPasswordUpdate, verifyPassword, setVerifyPassword, updateFlatFormData, setUpdateApartment, setFlatFormData, setUpdateFlatFormData, updateVisitorFormData, setUpdateVisitorFormData, onAddToggleSwitch, onUpdateToggleSwitch, appTheme, updateTheme, appLanguage, updateLanguage, appLockEnabled, updateAppLock, isAppUnlocked, setIsAppUnlocked, trashData, moveApartmentToTrash, restoreApartmentFromTrash, permanentlyDeleteFromTrash, flatTrashData, moveFlatToTrash, restoreFlatFromTrash, permanentlyDeleteFlatFromTrash, visitorTrashData, moveVisitorToTrash, restoreVisitorFromTrash, permanentlyDeleteVisitorFromTrash, bulkPermanentlyDeleteFromTrash, bulkPermanentlyDeleteFlatFromTrash, bulkPermanentlyDeleteVisitorFromTrash
     };
 
     return (

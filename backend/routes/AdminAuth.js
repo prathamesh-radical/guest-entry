@@ -1,7 +1,7 @@
 import express from 'express';
 import {
     AdminLogin, AdminRegister, DeleteUserAccount, ResetPassword, SendPasswordResetOtp,
-    SendProfileEmailChangeOtp, SendProfileEmailOtp, SendRegistrationEmailOtp, UpdateProfilePhoto, UpdateUserData, UpdateUserLanguage, UpdateUserPassword,
+    SendProfileEmailChangeOtp, SendProfileEmailOtp, SendRegistrationEmailOtp, UpdateProfilePhoto, UpdateUserData, UpdateUserAppLock, UpdateUserLanguage, UpdateUserPassword,
     VerifyPasswordResetOtp, VerifyProfileEmailChangeOtp, VerifyProfileEmailOtp, VerifyRegistrationEmailOtp, VerifyUserPassword
 } from '../controller/AdminAuthController.js';
 import authenticateToken from '../middlewares/verifyToken.js';
@@ -22,6 +22,7 @@ AuthAdminRoute.post("/login", AdminLogin);
 AuthAdminRoute.put("/updateUserData", authenticateToken, UpdateUserData);
 AuthAdminRoute.put("/update-profile-photo", authenticateToken, UpdateProfilePhoto);
 AuthAdminRoute.put("/updateUserLanguage", authenticateToken, UpdateUserLanguage);
+AuthAdminRoute.put("/updateUserAppLock", authenticateToken, UpdateUserAppLock);
 AuthAdminRoute.put("/updateUserPassword", authenticateToken, UpdateUserPassword);
 AuthAdminRoute.post("/verifypassword", authenticateToken, VerifyUserPassword);
 AuthAdminRoute.delete("/deleteuseraccount", authenticateToken, DeleteUserAccount);
