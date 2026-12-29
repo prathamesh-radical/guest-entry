@@ -6,7 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import useFetch from '../hooks/useFetch';
 import { jwtDecode } from 'jwt-decode';
 import { navigationRef } from '../navigation/NavigationService';
-import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
+import SpInAppUpdates, { IAUInstallStatus, IAUUpdateKind } from 'sp-react-native-in-app-updates';
+import { getBuildNumber } from 'react-native-device-info';
 import { BACKEND_URL } from '../utils/constants';
 import { translate } from '../utils/translations';
 
@@ -34,22 +35,47 @@ export const MyContextProvider = ({ children }) => {
     };
 
     const triggerUpdateCheck = useCallback(async () => {
-        const inAppUpdates = new SpInAppUpdates(false);
-
         try {
-            SpInAppUpdates.checkNeedsUpdate({ curVersion: '0.0.8' }).then(result => {
-                if (result.shouldUpdate) {
-                    let updateOptions = {};
-                    if (Platform.OS === 'android') {
-                        updateOptions = {
-                            updateType: IAUUpdateKind.IMMEDIATE,
-                        };
-                    }
-                    inAppUpdates.startUpdate(updateOptions);
-                }
+            const inAppUpdates = new SpInAppUpdates();
+            const currentVersionCode = Number(getBuildNumber());
+
+            if (!Number.isFinite(currentVersionCode)) {
+                return;
+            }
+
+            const result = await inAppUpdates.checkNeedsUpdate({
+                curVersion: String(currentVersionCode),
+                customVersionComparator: (storeVersion, currentVersion) =>
+                    Number(storeVersion) > Number(currentVersion)
+                        ? 1
+                        : Number(storeVersion) < Number(currentVersion)
+                            ? -1
+                            : 0,
             });
+
+            if (result.shouldUpdate) {
+                let updateType;
+
+                if (result.other?.isFlexibleUpdateAllowed) {
+                    updateType = IAUUpdateKind.FLEXIBLE;
+                } else if (result.other?.isImmediateUpdateAllowed) {
+                    updateType = IAUUpdateKind.IMMEDIATE;
+                }
+
+                if (updateType !== undefined) {
+                    if (updateType === IAUUpdateKind.FLEXIBLE) {
+                        inAppUpdates.addStatusUpdateListener(status => {
+                            if (status.status === IAUInstallStatus.DOWNLOADED) {
+                                inAppUpdates.installUpdate();
+                            }
+                        });
+                    }
+
+                    await inAppUpdates.startUpdate({ updateType });
+                }
+            }
         } catch (error) {
-            throw error;
+            console.warn('In-app update check failed:', error);
         }
     }, []);
 
