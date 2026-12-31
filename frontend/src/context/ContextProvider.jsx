@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
-import { AppState, Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { ErrorToast, InfoToast, SuccessToast } from '../ui/Toast';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -453,16 +453,6 @@ export const MyContextProvider = ({ children }) => {
         };
         loadAppLockPreference();
     }, []);
-
-    useEffect(() => {
-        const subscription = AppState.addEventListener('change', (nextAppState) => {
-            if ((nextAppState === 'inactive' || nextAppState === 'background') && appLockEnabled) {
-                setIsAppUnlocked(false);
-            }
-        });
-
-        return () => subscription.remove();
-    }, [appLockEnabled]);
 
     const updateAppLock = async (enabled) => {
         const token = await AsyncStorage.getItem('token');

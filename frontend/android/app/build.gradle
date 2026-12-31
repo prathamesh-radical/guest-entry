@@ -87,8 +87,8 @@ android {
         applicationId "com.peccular.entrybook"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "2.4.0"
+        versionCode 16
+        versionName "2..0"
     }
     signingConfigs {
         debug {
